@@ -46,12 +46,13 @@ body.tl.blk #tl svg,body.tr.blk #tr svg{fill:#4dff9a;stroke:#d2ffe6;filter:drop-
 body.demo .demo-tag{display:inline-block}
 .gz{display:grid;place-items:center;min-height:0;overflow:hidden}
 .gz canvas{display:block}
-.mapw{position:relative;min-height:0;border-radius:30px;overflow:hidden;background:#070b12;box-shadow:inset 0 0 0 1px rgba(140,210,255,.08),0 0 40px rgba(0,0,0,.5)}
+.mapw{position:relative;min-height:0;border-radius:30px;overflow:hidden;background:#0b121b;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 #map{position:absolute;inset:0}
-.mshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a0f17 0%,rgba(10,15,23,.65) 14%,transparent 36%),radial-gradient(120% 85% at 50% 72%,transparent 55%,rgba(3,5,8,.85) 100%)}
-.street{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;background:rgba(6,10,16,.78);border:1px solid var(--line);font:600 17px 'Exo 2',sans-serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.mshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,16,.9) 0%,transparent 22%),linear-gradient(0deg,rgba(5,8,13,.9) 0%,transparent 14%),radial-gradient(130% 90% at 50% 70%,transparent 60%,rgba(3,5,8,.7) 100%)}
+.street{position:absolute;top:14px;color:#eaf6ff;box-shadow:0 0 18px rgba(63,224,255,.15);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;background:rgba(6,10,16,.78);border:1px solid var(--line);font:600 17px 'Exo 2',sans-serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 .street:empty{display:none}
-.beam{position:absolute;left:50%;bottom:18%;width:40%;height:44%;transform:translateX(calc(-50% + var(--tx,0px)));transition:transform 1.2s;background:radial-gradient(50% 100% at 50% 100%,rgba(200,240,255,.16),transparent 75%);pointer-events:none}
+.beam{position:absolute;left:50%;bottom:9%;width:clamp(90px,24%,150px);height:44%;transform:translateX(calc(-50% + var(--tx,0px)));transition:transform 1.2s;clip-path:polygon(4% 100%,96% 100%,56% 0,44% 0);background:linear-gradient(0deg,rgba(63,224,255,.42),rgba(63,224,255,.12) 55%,transparent);pointer-events:none;filter:blur(1px)}
+.tshadow{position:absolute;left:50%;bottom:2.5%;width:clamp(90px,22%,140px);height:22px;transform:translateX(calc(-50% + var(--tx,0px)));transition:transform 1.2s;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.85),transparent);pointer-events:none}
 .rear{position:absolute;left:50%;bottom:4%;width:clamp(70px,17%,112px);height:auto;transform:translateX(calc(-50% + var(--tx,0px)));transition:transform 1.2s;pointer-events:none}
 .mapmsg{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;color:var(--mut);font-size:15px;padding:0 16px}
 .mapmsg[hidden]{display:none}
@@ -115,6 +116,7 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
     <div id="map"></div>
     <div class="mshade"></div>
     <div class="beam"></div>
+    <div class="tshadow"></div>
     <span id="rear"></span>
     <div class="street" data-v="street"></div>
     <p class="mapmsg" id="mapmsg">Cargando mapa…</p>
@@ -258,39 +260,40 @@ ${tire(18)}${tire(39)}${tire(142)}${tire(163)}
 $('#rear').innerHTML=rearSVG();
 
 /* ---------- mapa estilo Tesla (mapa gratis de OpenFreeMap, datos de OpenStreetMap) ---------- */
-const RD=[['motorway',560,'#2a3647'],['trunk',520,'#283444'],['primary',400,'#253041'],['secondary',360,'#222c3b'],['tertiary',320,'#1f2836'],['minor',260,'#1c2431'],['service',130,'#18202b']];
+const RD=[['motorway',560,'#3a4556'],['trunk',520,'#374253'],['primary',400,'#333d4d'],['secondary',360,'#2f3948'],['tertiary',320,'#2b3442'],['minor',260,'#27303d'],['service',130,'#212934']];
 const RW=Object.fromEntries(RD.map(r=>[r[0],r[1]]));
 const WZ=w=>['interpolate',['exponential',2],['zoom'],10,w/1024,20,w];
 const byCls=c=>['==',['get','class'],c];
 const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
   layers:[
-    {id:'bg',type:'background',paint:{'background-color':'#070b12'}},
-    {id:'lc',type:'fill',source:'o','source-layer':'landcover',paint:{'fill-color':'#08100e','fill-opacity':.6}},
-    {id:'pk',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#09130f','fill-opacity':.7}},
-    {id:'wt',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#0a1a2c'}},
-    ...RD.map(([c,w])=>({id:'cs-'+c,type:'line',source:'o','source-layer':'transportation',filter:byCls(c),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#b9c7d8','line-opacity':.55,'line-width':WZ(w*1.04)}})),
+    {id:'bg',type:'background',paint:{'background-color':'#0b121b'}},
+    {id:'lc',type:'fill',source:'o','source-layer':'landcover',paint:{'fill-color':'#0c1a17','fill-opacity':.7}},
+    {id:'pk',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#0d1d16','fill-opacity':.8}},
+    {id:'wt',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#0b2238'}},
+    ...RD.slice(0,4).map(([c,w])=>({id:'eg-'+c,type:'line',source:'o','source-layer':'transportation',filter:byCls(c),layout:{'line-join':'round'},paint:{'line-color':'#3fe0ff','line-opacity':.28,'line-width':WZ(w*1.3),'line-blur':WZ(w*.25)}})),
+    ...RD.map(([c,w])=>({id:'cs-'+c,type:'line',source:'o','source-layer':'transportation',filter:byCls(c),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#dfe9f5','line-opacity':.8,'line-width':WZ(w*1.05)}})),
     ...RD.map(([c,w,col])=>({id:'rd-'+c,type:'line',source:'o','source-layer':'transportation',filter:byCls(c),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':col,'line-width':WZ(w)}})),
-    ...[1,-1].flatMap(sg=>['motorway','trunk'].map(c=>({id:'ln-'+c+sg,type:'line',source:'o','source-layer':'transportation',minzoom:15,filter:byCls(c),paint:{'line-color':'#e4edf7','line-opacity':.65,'line-width':WZ(10),'line-offset':WZ(sg*RW[c]/6),'line-dasharray':[4,8]}}))),
-    {id:'cl',type:'line',source:'o','source-layer':'transportation',minzoom:15,filter:['all',['in',['get','class'],['literal',['primary','secondary','tertiary','minor']]],['!=',['get','oneway'],1]],paint:{'line-color':'#e8b931','line-opacity':.85,'line-width':WZ(9)}},
-    {id:'bld',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':'#1c2636','fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}},
-    {id:'nmq',type:'line',source:'o','source-layer':'transportation_name',paint:{'line-opacity':.01,'line-width':24}},
-    {id:'nm',type:'symbol',source:'o','source-layer':'transportation_name',minzoom:13,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name_en'],['get','name'],['get','ref']],'text-font':['Noto Sans Regular'],'text-size':14},paint:{'text-color':'#a3b6cc','text-halo-color':'#05080d','text-halo-width':2}}
-  ]};
+    ...[1,-1].flatMap(sg=>['motorway','trunk'].map(c=>({id:'ln-'+c+sg,type:'line',source:'o','source-layer':'transportation',minzoom:15,filter:byCls(c),paint:{'line-color':'#f2f7fc','line-opacity':.9,'line-width':WZ(11),'line-offset':WZ(sg*RW[c]/6),'line-dasharray':[4,8]}}))),
+    {id:'cl',type:'line',source:'o','source-layer':'transportation',minzoom:15,filter:['all',['in',['get','class'],['literal',['primary','secondary','tertiary','minor']]],['!=',['get','oneway'],1]],paint:{'line-color':'#ffc83a','line-opacity':.95,'line-width':WZ(10)}},
+    {id:'bld',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':'#24324a','fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9}},
+    {id:'nmq',type:'line',source:'o','source-layer':'transportation_name',paint:{'line-opacity':.01,'line-width':24}}
+  ],
+  sky:{'sky-color':'#05080e','horizon-color':'#0e3650','sky-horizon-blend':.7,'horizon-fog-blend':.6,'fog-color':'#0b121b','fog-ground-blend':.6}};
 let map=null,mapOK=false,lastName=0;
 const mapMsg=t=>{const m=$('#mapmsg');m.textContent=t;m.hidden=!t};
 try{
   if(window.maplibregl){
     map=new maplibregl.Map({container:'map',style:STYLE,center:[-98.5,39.5],zoom:3.5,maxPitch:70,interactive:false,attributionControl:false,fadeDuration:0});
-    map.addControl(new maplibregl.AttributionControl({compact:true}),'top-right');
-    map.on('load',()=>{mapOK=true;mapMsg(S.lat==null?'Esperando el GPS…':'');follow(true)});
+    map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');
+    map.on('load',()=>{mapOK=true;document.querySelectorAll('.maplibregl-compact-show').forEach(e=>e.classList.remove('maplibregl-compact-show'));mapMsg(S.lat==null?'Esperando el GPS…':'');follow(true)});
     map.on('error',()=>{if(!mapOK)mapMsg('No se pudo cargar el mapa. Revisa el internet de la tablet.')});
   }else mapMsg('Sin internet: el mapa no cargó');
 }catch(e){mapMsg('Esta tablet no puede mostrar el mapa')}
 function follow(jump){
   if(!map||S.lat==null)return;
   if(mapOK)mapMsg('');
-  const h=$('#map').clientHeight,z=18.3-Math.min(S.spd,70)/70*.6;
+  const h=$('#map').clientHeight,z=18.9-Math.min(S.spd,70)/70*.6;
   const o={center:[S.lon,S.lat],bearing:S.hdg,pitch:62,zoom:z,padding:{top:Math.round(h*.6),bottom:0,left:0,right:0}};
   if(jump)map.jumpTo(o);else map.easeTo({...o,duration:1000,easing:t=>t});
   if(mapOK&&Date.now()-lastName>3000){lastName=Date.now();
