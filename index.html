@@ -85,6 +85,28 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(8,13,20,.96);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(520px,90vw);text-align:center;z-index:5}
 .toast.on{opacity:1}
+.place{font-size:16px;font-weight:600;color:#cfe3f5;white-space:nowrap}
+.wx{display:flex;align-items:center;gap:6px;font-size:16px;color:#cfe3f5;white-space:nowrap}.wx[hidden]{display:none}
+.wx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wx #wxi{display:grid;color:#9ff6ff}.wx.bad #wxi{color:#ffb02e}.wx b{font:600 18px 'Orbitron',monospace;color:#eaf6ff}
+.wind{display:flex;align-items:center;gap:2px;margin-left:6px;color:var(--mut)}.wind svg{width:20px;height:20px;transition:transform 1s}
+.wind.a{color:#ffb02e}.wind.x{color:#ff5a6e;font-weight:700}
+.walert{position:absolute;top:58px;left:12%;right:12%;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;padding:8px 12px;border-radius:12px;font-size:15px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.walert[hidden]{display:none}.walert.a{background:rgba(70,45,0,.92);border:1px solid #ffb02e;color:#ffe2a8}.walert.x{background:rgba(80,6,16,.93);border:1px solid #ff3048;color:#ffd0d6}
+.walert b{font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.pois{position:absolute;left:8%;top:60px;display:grid;gap:8px;pointer-events:none}
+.poi{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-radius:12px;background:rgba(6,10,16,.82);box-shadow:inset 0 0 0 1px rgba(140,210,255,.14);max-width:190px}
+.poi svg{flex:none;width:24px;height:24px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.poi.pt svg{stroke:#ffb02e}.poi.pw svg{stroke:#ff5a6e}.poi.pr svg{stroke:#4dff9a}
+.poi div{min-width:0}.poi b{display:block;font:600 15px 'Orbitron',monospace;color:#eaf6ff}.poi span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walert:not([hidden])~.pois{top:110px}
+.bridge{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;padding:10px 20px;border-radius:14px;background:rgba(90,4,16,.95);border:2px solid #ff3048;color:#fff;box-shadow:0 0 30px rgba(255,48,72,.6);animation:bpulse 1s infinite alternate;white-space:nowrap}
+.bridge[hidden]{display:none}.bridge.warn{background:rgba(80,50,0,.95);border-color:#ffb02e;box-shadow:0 0 30px rgba(255,176,46,.5)}
+.bridge b{font:700 22px 'Orbitron',monospace}.bridge span{font-size:14px;color:#ffd6dc}
+@keyframes bpulse{to{box-shadow:0 0 10px rgba(255,48,72,.3)}}
+.sign small{font-size:9px;font-weight:800;letter-spacing:.6px;color:#0b8a43;min-height:10px}
+.nightf{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity 3s;z-index:4}
+body.night .nightf{opacity:.28}
 @media (prefers-reduced-motion:reduce){body.over .housing::after{animation:none}.hz-r,[data-hdgicon]{transition:none}}
 @media (max-aspect-ratio:1/1),(max-width:820px){
   body{overflow:auto;grid-template-rows:auto auto}
@@ -106,6 +128,8 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
         <span class="tt" data-tt="over" title="Te pasaste del límite"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M12 5v1M6.3 7.3l.7.7M17.7 7.3l-.7.7"/></svg></span>
       </div>
       <b class="clock" data-v="clock">--:--</b>
+      <span class="place" data-v="place"></span>
+      <span class="wx" id="wx" hidden><i id="wxi"></i><b data-v="temp"></b><span class="wind" id="wind" title="Viento (la flecha muestra hacia dónde empuja)"><svg id="wnda" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg><span data-v="wind"></span></span></span>
       <span class="gps" data-v="gps">Buscando GPS…</span>
       <span class="demo-tag">Demo: datos inventados</span>
     </div>
@@ -119,6 +143,9 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
     <div class="tshadow"></div>
     <span id="rear"></span>
     <div class="street" data-v="street"></div>
+    <div class="walert" id="walert" hidden role="alert"></div>
+    <div class="pois" id="pois" aria-live="polite"></div>
+    <div class="bridge" id="bridge" hidden role="alert"></div>
     <p class="mapmsg" id="mapmsg">Cargando mapa…</p>
   </div>
 <div class="gz" id="gzr"><canvas id="cr" role="img" aria-label="Revoluciones del motor"></canvas></div>
@@ -129,7 +156,7 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
 <footer class="ctl">
   <div class="lim">
     <button class="btn sm" id="lim-dn" aria-label="Bajar límite"><i><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></i></button>
-    <div class="sign" aria-label="Límite de velocidad"><span>LÍMITE</span><b data-v="lim">65</b></div>
+    <div class="sign" aria-label="Límite de velocidad"><span>LÍMITE</span><b data-v="lim">65</b><small data-v="limsrc"></small></div>
     <button class="btn sm" id="lim-up" aria-label="Subir límite"><i><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></i></button>
   </div>
   <div class="acts">
@@ -139,6 +166,7 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="nightf" aria-hidden="true"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
 <script>
@@ -305,7 +333,7 @@ try{
   if(window.maplibregl){
     map=new maplibregl.Map({container:'map',style:STYLE,center:[-98.5,39.5],zoom:3.5,maxPitch:70,interactive:false,attributionControl:false,fadeDuration:0});
     map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');
-    map.on('load',()=>{mapOK=true;document.querySelectorAll('.maplibregl-compact-show').forEach(e=>e.classList.remove('maplibregl-compact-show'));mapMsg(S.lat==null?'Esperando el GPS…':'');follow(true)});
+    map.on('load',()=>{mapOK=true;try{poiMap()}catch(e){}document.querySelectorAll('.maplibregl-compact-show').forEach(e=>e.classList.remove('maplibregl-compact-show'));mapMsg(S.lat==null?'Esperando el GPS…':'');follow(true)});
     map.on('error',()=>{if(!mapOK)mapMsg('No se pudo cargar el mapa. Revisa el internet de la tablet.')});
   }else mapMsg('Sin internet: el mapa no cargó');
 }catch(e){mapMsg('Esta tablet no puede mostrar el mapa')}
@@ -342,7 +370,7 @@ const tt=(k,c)=>$$(`[data-tt="${k}"]`).forEach(e=>e.className='tt '+c);
 function render(){
   const over=S.spd>S.limit+0.5;
   document.body.style.setProperty('--sc',spdCol());
-  set('lim',String(S.limit));
+  set('lim',String(S.limit));set('limsrc',S.limAuto!=null&&S.manBase===undefined&&S.limit===S.limAuto?'AUTO':'');
   set('dir',dir8(S.hdg));set('deg',Math.round(S.hdg)%360+'°');
   set('trip',S.trip.toFixed(1));
   set('avg',S.mov>120?(S.trip/(S.mov/3600)).toFixed(0):'--');
@@ -355,7 +383,7 @@ function render(){
   document.body.classList.toggle('brk',Date.now()-S.brakeT<1500||(S.spd<2&&(S.gpsOk||S.demo)));
   document.body.classList.toggle('over',over);
   document.body.classList.toggle('demo',S.demo);
-  set('clock',new Date().toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'}));
+  let ck0;try{ck0=new Date().toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit',timeZone:S.tz||undefined})}catch(e){ck0=new Date().toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'})}set('clock',ck0);
   set('gps',S.gpsMsg);
   $('#hud').classList.toggle('on',S.hud);
 }
@@ -413,6 +441,202 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let tT=0;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3500)}
 
+/* ---------- información del camino: límite, puentes, clima, alertas, lugares, ciudad y hora ---------- */
+// Datos gratis: OpenStreetMap (Overpass), Open-Meteo, Servicio Meteorológico de EE. UU. (weather.gov) y Photon.
+const TRUCK_FT=13.5;                       // alto del camión en pies (13' 6") — cambiar aquí si mide distinto
+const TRUCK_M=TRUCK_FT*0.3048;
+function speak(t){try{if(!t||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  u.lang='es-US';u.voice=v.find(x=>/US|MX|419/i.test(x.lang))||v[0]||null;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const loc=(lat,lon,h)=>{const kx=Math.cos(S.lat*D)*111320;return[(lon-S.lon)*kx,(lat-S.lat)*110540]};   // metros este/norte desde el camión
+const fwd=(x,y)=>{const h=S.hdg*D;return[x*Math.sin(h)+y*Math.cos(h),x*Math.cos(h)-y*Math.sin(h)]};      // [adelante, al lado]
+const aDiff=(a,b)=>{const d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d};
+async function getJSON(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+// varios servidores de OpenStreetMap: si uno está lleno prueba el otro
+const OVS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let ovI=0;
+async function overpass(q){
+  for(let n=0;n<OVS.length;n++){const i=(ovI+n)%OVS.length;
+    try{const j=await getJSON(OVS[i]+'?data='+encodeURIComponent(q),35000);if(j&&j.elements){ovI=i;return j}}catch(e){}}
+  throw new Error('overpass')}
+
+/* --- 1. límite automático y 4. puentes bajos (cuadritos de ~4 km) --- */
+const CS=.04,cells=new Map(),cellWait=new Map();let cellBusy=false;
+const ck=(la,lo,s)=>Math.floor(la/s)+':'+Math.floor(lo/s);
+function parseMph(v){if(!v)return null;v=String(v).split(';')[0].trim();let m=v.match(/^(\d+)\s*mph$/i);if(m)return +m[1];
+  m=v.match(/^(\d+)\s*km\/h$/);if(m)return Math.round(+m[1]*0.621371/5)*5;
+  m=v.match(/^(\d+)$/);if(m&&+m[1]>=10&&+m[1]<=85)return +m[1];return null}   // en EE. UU. un número solo casi siempre es mph
+function parseH(v){if(!v)return null;v=String(v).trim();if(/default|none|below|no/i.test(v))return null;
+  let m=v.match(/^(\d+)\s*'\s*(?:(\d+(?:\.\d+)?)\s*(?:"|'')?)?$/);if(m)return(+m[1]*12+(+m[2]||0))*0.0254;
+  m=v.match(/^(\d+)\s*ft(?:\s*(\d+)\s*in)?/i);if(m)return(+m[1]*12+(+m[2]||0))*0.0254;
+  m=v.match(/^(\d+(?:\.\d+)?)\s*m?$/);if(m)return +m[1];return null}
+const ftIn=m=>{const i=Math.round(m/0.0254);return Math.floor(i/12)+"' "+(i%12)+'"'};
+async function loadCell(key){
+  const [a,b]=key.split(':').map(Number),bb=[a*CS,b*CS,(a+1)*CS,(b+1)*CS].map(x=>x.toFixed(4)).join(',');
+  const q=`[out:json][timeout:25][bbox:${bb}];(way[highway][maxspeed];way[highway]["maxspeed:hgv"];way[maxheight];way["maxheight:physical"];node[maxheight];);out tags geom qt;`;
+  const j=await overpass(q),ws=[],hs=[];
+  for(const e of j.elements){const t=e.tags||{};
+    const pts=e.type==='node'?[[e.lat,e.lon]]:(e.geometry||[]).map(p=>[p.lat,p.lon]);if(!pts.length)continue;
+    const ms=parseMph(t.maxspeed),mh=parseMph(t['maxspeed:hgv']||t['maxspeed:truck']);
+    if(e.type==='way'&&(ms||mh))ws.push({id:e.id,ms:mh&&ms?Math.min(ms,mh):(mh||ms),pts});
+    const h=parseH(t['maxheight:physical'])||parseH(t.maxheight);
+    if(h)hs.push({id:e.type+e.id,h,pts,node:e.type==='node'})}
+  cells.set(key,{ws,hs});if(cells.size>40)cells.delete(cells.keys().next().value)}
+function needCells(){
+  if(S.lat==null)return[];const ks=new Set(),h=S.hdg*D;
+  for(const d of [0,800,1600])for(const s of [-1,1]){const la=S.lat+(d*Math.cos(h)+s*300*Math.sin(h))/110540,lo=S.lon+(d*Math.sin(h)-s*300*Math.cos(h))/(111320*Math.cos(S.lat*D));ks.add(ck(la,lo,CS))}
+  return[...ks]}
+async function cellTick(){
+  if(cellBusy)return;const k=needCells().find(k=>!cells.has(k)&&!(cellWait.get(k)>Date.now()));if(!k)return;
+  cellBusy=true;try{await loadCell(k);cellWait.delete(k)}catch(e){cellWait.set(k,Date.now()+60000)}cellBusy=false}
+let limCand=null,limCandT=0;S.limAuto=null;S.manBase=undefined;
+function speedTick(){
+  if(S.lat==null)return;let best=null,bd=1e9;
+  for(const k of needCells().slice(0,2)){const c=cells.get(k);if(!c)continue;
+    for(const w of c.ws){const P=w.pts;
+      for(let i=0;i<P.length-1;i++){const [ax,ay]=loc(P[i][0],P[i][1]),[bx,by]=loc(P[i+1][0],P[i+1][1]),dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+        if(Math.abs(ax)>3000&&Math.abs(bx)>3000)continue;
+        const t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;let d=Math.hypot(ax+t*dx,ay+t*dy);
+        if(S.spd>5){const sb=(Math.atan2(dx,dy)/D+360)%360,ad=aDiff(sb,S.hdg);if(Math.min(ad,180-ad)>35)d+=40}
+        if(d<bd){bd=d;best=w}}}}
+  const v=best&&bd<30?best.ms:null;
+  if(v!==limCand){limCand=v;limCandT=Date.now();return}
+  if(v==null||Date.now()-limCandT<3000)return;
+  S.limAuto=v;
+  if(S.manBase!==undefined){if(v===S.manBase)return;S.manBase=undefined}
+  if(S.limit!==v){S.limit=v;LS.set('limit',v);render()}}
+let bridgeSaid={},bridgeOn=null;
+function bridgeTick(){
+  if(S.lat==null)return;let hit=null;
+  for(const k of needCells()){const c=cells.get(k);if(!c)continue;
+    for(const o of c.hs){if(o.h>TRUCK_M+0.15)continue;
+      const P=o.pts;
+      for(let i=0;i<P.length;i++){const [x,y]=loc(P[i][0],P[i][1]),[f,l]=fwd(x,y);
+        if(f<-10||f>1700||Math.abs(l)>20)continue;
+        if(!o.node){const j=i<P.length-1?i+1:i-1;if(j<0)continue;const [x2,y2]=loc(P[j][0],P[j][1]),sb=(Math.atan2(x2-x,y2-y)/D+360)%360,ad=aDiff(sb,S.hdg);if(Math.min(ad,180-ad)>30)continue}
+        if(!hit||f<hit.f)hit={o,f};break}}}
+  const el=$('#bridge');
+  if(!hit){if(bridgeOn&&Date.now()-bridgeOn>4000){el.hidden=true;bridgeOn=null}return}
+  bridgeOn=Date.now();const low=hit.o.h<TRUCK_M;
+  el.hidden=false;el.classList.toggle('warn',!low);
+  el.innerHTML=`<b>${low?'PUENTE BAJO':'PUENTE JUSTO'} ${ftIn(hit.o.h)}</b><span>Tu camión: ${ftIn(TRUCK_M)} · a ${fmtMi(Math.max(0,hit.f))}</span>`;
+  if(!bridgeSaid[hit.o.id]){bridgeSaid[hit.o.id]=1;beep();setTimeout(beep,700);setTimeout(beep,1400);
+    speak(`Cuidado. Puente ${low?'bajo':'justo'} de ${ftIn(hit.o.h).replace("'",' pies').replace('"',' pulgadas')} adelante`)}}
+const fmtMi=m=>{const mi=m/1609.344;return mi>=.1?(mi>=10?Math.round(mi):mi.toFixed(1))+' mi':Math.max(50,Math.round(m*3.28084/50)*50)+' ft'};
+
+/* --- 2. clima, viento de lado y 5. modo noche --- */
+const WXI={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  rain:'<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  snow:'<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01M10 17h.01M14 17h.01"/>',
+  fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',
+  storm:'<path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M12 14l-2 4h4l-2 4"/>'};
+const wxKind=c=>c===0||c===1?'clear':c===2||c===3?'cloud':c===45||c===48?'fog':[56,57,66,67].includes(c)?'ice':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':c>=51?'rain':'cloud';
+const WXN={clear:'Despejado',cloud:'Nublado',fog:'Niebla',ice:'Lluvia helada',snow:'Nieve',storm:'Tormenta',rain:'Lluvia'};
+let WX=null,wxAt=null,wxT=0,windWarnT=0;S.tz=null;
+async function wxTick(force){
+  if(S.lat==null)return;const moved=wxAt?hav(wxAt,{lat:S.lat,lon:S.lon}):1e9;
+  if(!force&&Date.now()-wxT<600000&&moved<15000)return;wxT=Date.now();
+  try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${S.lat.toFixed(3)}&longitude=${S.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`);
+    const c=j.current;WX={t:c.temperature_2m,code:c.weather_code,ws:c.wind_speed_10m,wg:c.wind_gusts_10m,wd:c.wind_direction_10m,day:!!c.is_day};wxAt={lat:S.lat,lon:S.lon};
+    if(j.timezone)setTZ(j.timezone);wxShow()}
+  catch(e){wxT=Date.now()-480000}}
+function wxShow(){
+  if(!WX)return;$('#wx').hidden=false;const k=wxKind(WX.code);
+  $('#wxi').innerHTML=`<svg viewBox="0 0 24 24">${WXI[k==='clear'?(WX.day?'sun':'moon'):k==='ice'?'rain':k]}</svg>`;
+  $('#wx').title=WXN[k];$('#wx').classList.toggle('bad',['ice','snow','storm','fog'].includes(k));
+  set('temp',Math.round(WX.t)+'°F');
+  // viento: la flecha muestra hacia dónde empuja, visto desde el camión
+  const rel=((WX.wd+180-S.hdg)%360+360)%360,g=Math.max(WX.ws,WX.wg||0),cross=g*Math.abs(Math.sin((WX.wd-S.hdg)*D));
+  $('#wnda').style.transform=`rotate(${rel}deg)`;set('wind',Math.round(WX.ws)+(WX.wg>WX.ws+5?'-'+Math.round(WX.wg):'')+' mph');
+  const w=$('#wind');w.classList.toggle('a',cross>=25&&cross<35);w.classList.toggle('x',cross>=35);
+  if(cross>=35&&S.spd>20&&Date.now()-windWarnT>1800000){windWarnT=Date.now();toast('Viento de lado fuerte: ráfagas de '+Math.round(g)+' mph. Cuidado con la caja');speak('Cuidado, viento de lado fuerte, ráfagas de '+Math.round(g)+' millas por hora')}}
+function nightTick(){
+  const h=new Date().getHours(),night=WX&&Date.now()-wxT<3600000?!WX.day:(h>=19||h<7);
+  document.body.classList.toggle('night',night)}
+
+/* --- 6. ciudad, estado y zona horaria --- */
+const ST={Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY','District of Columbia':'DC'};
+let plAt=null,plT=0;
+async function placeTick(){
+  if(S.lat==null)return;const moved=plAt?hav(plAt,{lat:S.lat,lon:S.lon}):1e9;if(Date.now()-plT<180000&&moved<3000)return;plT=Date.now();
+  try{const j=await getJSON(`https://photon.komoot.io/reverse?lat=${S.lat.toFixed(4)}&lon=${S.lon.toFixed(4)}&limit=1&lang=en`),p=(j.features[0]||{}).properties||{};
+    plAt={lat:S.lat,lon:S.lon};const st=ST[p.state]||p.state||'',town=p.city||p.town||p.village||p.county||'';
+    set('place',[town,st].filter(Boolean).join(', '))}catch(e){plT=Date.now()-120000}}
+const TZN={E:'Este',C:'Centro',M:'Montaña',P:'Pacífico',A:'Alaska',H:'Hawái'};
+function tzName(tz){try{const n=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'short'}).formatToParts(new Date()).find(p=>p.type==='timeZoneName').value;return TZN[n.startsWith('AK')?'A':n.startsWith('HS')?'H':n[0]]||n}catch(e){return tz}}
+function setTZ(tz){
+  const old=S.tz;S.tz=tz;if(S.demo)return;
+  const last=LS.get('tz',null);LS.set('tz',tz);
+  if((old&&old!==tz)||(!old&&last&&last!==tz&&tzName(last)!==tzName(tz))){
+    const now=new Date().toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit',timeZone:tz});
+    toast('Cambio de hora: ahora estás en hora del '+tzName(tz)+' ('+now+')');speak('Cambio de hora. Ahora estás en hora del '+tzName(tz)+'. Son las '+now)}}
+
+/* --- alertas oficiales del clima (EE. UU.) --- */
+const AK={Warning:'Aviso',Watch:'Vigilancia',Advisory:'Advertencia',Statement:'Comunicado',Emergency:'Emergencia',Outlook:'Pronóstico'};
+const AP={'Winter Storm':'tormenta invernal','Winter Weather':'clima invernal','High Wind':'vientos fuertes','Wind':'viento','Dense Fog':'niebla densa','Freezing Fog':'niebla helada','Ice Storm':'tormenta de hielo','Blizzard':'ventisca','Flash Flood':'inundación repentina','Flood':'inundación','Areal Flood':'inundación','Severe Thunderstorm':'tormenta eléctrica severa','Tornado':'tornado','Freeze':'helada','Hard Freeze':'helada fuerte','Frost':'escarcha','Heat':'calor','Excessive Heat':'calor extremo','Extreme Heat':'calor extremo','Extreme Cold':'frío extremo','Cold Weather':'frío','Wind Chill':'frío por viento','Dust Storm':'tormenta de polvo','Blowing Dust':'polvo en el aire','Red Flag':'riesgo de incendios','Fire Weather':'riesgo de incendios','Lake Effect Snow':'nieve por efecto lago','Snow Squall':'ráfagas de nieve','Avalanche':'avalanchas','Hurricane':'huracán','Tropical Storm':'tormenta tropical','Special Weather':'clima especial','Air Quality':'calidad del aire','Dense Smoke':'humo denso','Freezing Rain':'lluvia helada','Lake Wind':'viento en lagos','Extreme Wind':'vientos extremos'};
+const SEV={Extreme:4,Severe:3,Moderate:2,Minor:1,Unknown:0};
+let alT=0,alHide='',alKey='';
+function alES(ev){const m=String(ev).match(/^(.*) (Warning|Watch|Advisory|Statement|Emergency|Outlook)$/);return m?AK[m[2]]+' de '+(AP[m[1]]||m[1].toLowerCase()):ev}
+async function alertTick(){
+  if(S.lat==null||Date.now()-alT<600000)return;alT=Date.now();
+  try{const j=await getJSON(`https://api.weather.gov/alerts/active?point=${S.lat.toFixed(4)},${S.lon.toFixed(4)}`);
+    const L=(j.features||[]).map(f=>f.properties).filter(p=>p&&p.event&&!/Test|Outlook|Statement/.test(p.event)).sort((a,b)=>(SEV[b.severity]||0)-(SEV[a.severity]||0));
+    const el=$('#walert');if(!L.length){el.hidden=true;alKey='';return}
+    const p=L[0],key=p.id||p.event;const until=p.ends||p.expires;
+    el.className='walert '+(/Warning|Emergency/.test(p.event)?'x':'a');
+    el.innerHTML=`<b>${esc(alES(p.event))}</b>${until?`<span>hasta ${new Date(until).toLocaleString('es-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:''}${L.length>1?`<span>+${L.length-1} más</span>`:''}`;
+    el.hidden=alHide===key;if(key!==alKey&&alHide!==key){alKey=key;beep();speak(alES(p.event)+' en esta zona')}
+  }catch(e){alT=Date.now()-480000}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* --- 3. truck stops, básculas y áreas de descanso (cuadros de ~20 km, se guardan 14 días en la tablet) --- */
+const PS=.2,POI=new Map(),poiWait=new Map();let poiBusy=false;
+const BRANDS=/Pilot|Love'?s|Flying J|TravelCenters|^TA$|TA Express|Petro|Sapp|Kwik Star|Bosselman|Roady'?s|AmBest|Town Pump|Travel Center|Travel Plaza|Truck Stop/i;
+function poiFromCache(k){try{const o=JSON.parse(localStorage.getItem('tab_poi_'+k));if(o&&Date.now()-o.t<14*864e5){POI.set(k,o.p);return true}}catch(e){}return false}
+async function loadPoi(k){
+  const [a,b]=k.split(':').map(Number),bb=[a*PS,b*PS,(a+1)*PS,(b+1)*PS].map(x=>x.toFixed(3)).join(',');
+  const q=`[out:json][timeout:25][bbox:${bb}];(nwr[highway~"^(rest_area|services)$"];nwr[amenity=weighbridge];nwr[highway=weigh_station];nwr[amenity=fuel][hgv~"yes|designated"];nwr[amenity=fuel][brand~"Pilot|Love|Flying J|TravelCenters|Petro|Sapp|Kwik Star|Bosselman|Roady|AmBest|Town Pump"];nwr[amenity=fuel][name~"Travel Center|Travel Plaza|Truck Stop",i];nwr[name~"Weigh Station|Port of Entry",i];);out tags center qt;`;
+  const j=await overpass(q),p=[];
+  for(const e of j.elements){const t=e.tags||{},la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);if(la==null)continue;
+    const nm=t.name||t.brand||'';let k2=null;
+    if(t.amenity==='weighbridge'||t.highway==='weigh_station'||/Weigh Station|Port of Entry/i.test(nm))k2='w';
+    else if(t.amenity==='fuel')k2='t';else if(t.highway==='rest_area')k2='r';else if(t.highway==='services')k2=BRANDS.test(nm)?'t':'r';
+    if(k2)p.push([k2,nm.slice(0,40),+la.toFixed(5),+lo.toFixed(5)])}
+  POI.set(k,p);try{localStorage.setItem('tab_poi_'+k,JSON.stringify({t:Date.now(),p}))}catch(e){}
+  poiMap()}
+function poiKeys(){if(S.lat==null)return[];const ks=new Set(),h=S.hdg*D;
+  for(const d of [0,20000,45000]){const la=S.lat+d*Math.cos(h)/110540,lo=S.lon+d*Math.sin(h)/(111320*Math.cos(S.lat*D));ks.add(ck(la,lo,PS))}return[...ks]}
+async function poiTick(){
+  const ks=poiKeys();let fresh=false;
+  for(const k of ks)if(!POI.has(k)&&poiFromCache(k))fresh=true;if(fresh)poiMap();
+  poiAhead();if(poiBusy)return;
+  const k=ks.find(k=>!POI.has(k)&&!(poiWait.get(k)>Date.now()));if(!k)return;
+  poiBusy=true;try{await loadPoi(k);poiWait.delete(k)}catch(e){poiWait.set(k,Date.now()+120000)}poiBusy=false;poiAhead()}
+const PN={t:'Truck stop',w:'Báscula',r:'Descanso'};
+const PI={t:'<path d="M4 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h11M13 9h2.5a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 0 3 0V8l-3-3M6 8h5"/>',
+  w:'<path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6h6zM18 8l-3 6h6z"/>',
+  r:'<path d="M5 21V10M5 10h14M8 10V6h8v4M19 21V10M3 15h18"/>'};
+function poiAll(){const a=[];for(const k of poiKeys())(POI.get(k)||[]).forEach(p=>a.push(p));return a}
+function poiAhead(){
+  const el=$('#pois');if(S.lat==null){el.innerHTML='';return}
+  const best={};
+  for(const p of poiAll()){const [x,y]=loc(p[2],p[3]),[f,l]=fwd(x,y);if(f<300)continue;
+    const ang=Math.abs(Math.atan2(l,f)/D);if(ang>30)continue;const d=Math.hypot(x,y);if(d>97000)continue;
+    if(!best[p[0]]||d<best[p[0]].d)best[p[0]]={d,p}}
+  el.innerHTML=['t','w','r'].filter(k=>best[k]).map(k=>{const b=best[k];
+    return `<div class="poi p${k}"><svg viewBox="0 0 24 24">${PI[k]}</svg><div><b>${fmtMi(b.d)}</b><span>${esc(b.p[1]||PN[k])}</span></div></div>`}).join('')}
+function poiMap(){
+  if(!mapOK)return;const fc={type:'FeatureCollection',features:poiAll().map(p=>({type:'Feature',properties:{k:p[0],n:p[1]||PN[p[0]]},geometry:{type:'Point',coordinates:[p[3],p[2]]}}))};
+  const s=map.getSource('poi');if(s){s.setData(fc);return}
+  map.addSource('poi',{type:'geojson',data:fc});
+  map.addLayer({id:'poi-c',type:'circle',source:'poi',paint:{'circle-radius':9,'circle-color':['match',['get','k'],'t','#ffb02e','w','#ff5a6e','#4dff9a'],'circle-stroke-color':'#05080d','circle-stroke-width':3,'circle-pitch-alignment':'viewport'}});
+  map.addLayer({id:'poi-t',type:'symbol',source:'poi',layout:{'text-field':['get','n'],'text-font':['Noto Sans Regular'],'text-size':14,'text-offset':[0,1.4],'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#eaf6ff','text-halo-color':'#05080d','text-halo-width':2}})}
+
+/* --- todo junto --- */
+setInterval(()=>{cellTick();speedTick();bridgeTick();poiTick();wxTick();placeTick();alertTick();nightTick();if(WX)wxShow()},2000);
+$('#walert').addEventListener('click',()=>{alHide=alKey;$('#walert').hidden=true});
+
 /* ---------- reloj de cada segundo ---------- */
 let lastT=performance.now(),lastSave=0,lastBeep=0,dt0=0;
 setInterval(()=>{
@@ -454,7 +678,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 /* ---------- botones ---------- */
-const lim=d=>{S.limit=Math.min(85,Math.max(25,S.limit+d));LS.set('limit',S.limit);render()};
+const lim=d=>{S.manBase=S.limAuto;S.limit=Math.min(85,Math.max(25,S.limit+d));LS.set('limit',S.limit);render()};
 $('#lim-dn').addEventListener('click',()=>lim(-5));
 $('#lim-up').addEventListener('click',()=>lim(5));
 let armed=0,armT=0;
