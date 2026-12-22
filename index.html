@@ -79,6 +79,9 @@ body.demo .demo-tag{display:inline-block}
 .fidle{flex:none;display:none;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#1a1000;background:#ffb02e;border-radius:10px;padding:4px 8px;box-shadow:0 0 12px rgba(255,176,46,.5)}
 .fidle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .fpan.idle .fidle{display:flex}
+.fib[hidden]{display:none}.btn.fib.ask i{color:#1a1000;background:radial-gradient(circle at 35% 30%,#ffd486,#ffb02e);animation:fask 1s infinite alternate}
+.btn.fib.on i{color:#1a1000;background:radial-gradient(circle at 35% 30%,#ffd486,#ffb02e);box-shadow:0 0 16px rgba(255,176,46,.7)}.fib.on span{color:#ffb02e}
+@keyframes fask{to{box-shadow:0 0 0 6px rgba(255,176,46,.25),0 0 18px rgba(255,176,46,.6)}}
 .fpan.low .ftrack i{background:linear-gradient(90deg,#d97a00,#ffb02e);box-shadow:0 0 12px rgba(255,176,46,.8)}.fpan.low .fpi{stroke:#ffb02e}
 .fpan.vlow .ftrack i{background:#ff3048;box-shadow:0 0 14px rgba(255,48,72,.9)}.fpan.vlow .fpi{stroke:#ff3048}.fpan.vlow .fnum b{color:#ff8090}
 .fpan.vlow{animation:fblink 1.2s infinite alternate}@keyframes fblink{to{box-shadow:inset 0 0 0 2px rgba(255,48,72,.8),0 0 18px rgba(255,48,72,.4)}}
@@ -213,6 +216,7 @@ body.night .nightf{opacity:.28}
     <div class="fstat"><b data-v="fmpg">8.0</b><span>mi/gal</span></div>
     <span class="fidle"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Parado</span>
   </button>
+  <button class="btn fib" id="fidle" type="button" hidden aria-label="Motor prendido con el camión parado"><i><svg viewBox="0 0 24 24"><path d="M3 10h2V8h3V6h6v2h3l2 3h2v6h-2l-2 2H8l-2-2H5v-3H3z"/><path d="M11 10l-1.5 3h3L11 16"/></svg></i><span>¿Motor?</span></button>
   <div class="acts">
     <button class="btn" id="turno"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></i><span>Nuevo turno</span></button>
     <button class="btn" id="hud"><i><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg></i><span>Espejo</span></button>
@@ -235,7 +239,7 @@ body.night .nightf{opacity:.28}
       <div class="fcol">
         <h3>Motor prendido parado</h3>
         <button class="fman" id="fd_man" type="button"><span></span></button>
-        <label class="fchk"><input type="checkbox" id="fd_chg"> Contarlo solo cuando el camión está parado y la tablet cargando<small data-v="fd_chgst"></small></label>
+        <p class="fsm">Cuando pares, abajo aparece el botón <b>¿Motor?</b>. Tócalo si dejaste el motor prendido: cuenta ~0.6 gal por hora desde que paraste y se apaga solo al manejar.</p>
         <h3>Cómo va</h3>
         <p class="fsm" data-v="fd_mpg"></p><p class="fsm" data-v="fd_since"></p>
         <div class="fhist" id="fd_hist"></div>
@@ -721,16 +725,22 @@ const TANK=50,IDLE_GPH=0.6;
 const FK=['gal','mpg','mi','emi','idle','ag','aemi','aidle','fills','chg','w1','w2','hist','ft'];
 const F={gal:null,mpg:8,mi:0,emi:0,idle:0,ag:null,aemi:0,aidle:0,fills:0,chg:true,w1:false,w2:false,hist:[],ft:0,man:false};
 FK.forEach(k=>{const v=LS.get('f_'+k,undefined);if(v!==undefined)F[k]=v});
-let batt=null,lastOdoF=null;
-if(navigator.getBattery)navigator.getBattery().then(b=>{batt=b;b.addEventListener('chargingchange',fuelUI)}).catch(()=>{});
-const charging=()=>!!(batt&&batt.charging);
-const idling=()=>S.spd<2&&!S.demo&&(F.man||(F.chg&&charging()));
+let lastOdoF=null,stopT=0;
+const idling=()=>S.spd<2&&!S.demo&&F.man;
+// botón Motor: al tocarlo cuenta el gasto desde que paraste (máximo 3 horas para atrás)
+function idleToggle(){
+  if(F.man){F.man=false;fuelUI();toast('Ya no cuenta el motor prendido');return}
+  F.man=true;let msg='Contando el motor prendido. Se apaga solo cuando manejes';
+  if(stopT&&F.gal!=null){const h=Math.min((Date.now()-stopT)/36e5,3);if(h>.02){F.gal=Math.max(0,F.gal-IDLE_GPH*h);F.idle+=h;F.aidle+=h;fuelSave();
+    msg='Contando el motor prendido desde que paraste (hace '+Math.round(h*60)+' min). Se apaga solo cuando manejes'}}
+  fuelUI();toast(msg)}
 const spdK=v=>v<5?1:Math.min(1.35,Math.max(.85,1+.015*(v-58)));   // a más velocidad, más gasto por milla
 function fuelSave(){FK.forEach(k=>LS.set('f_'+k,F[k]))}
 function fuelTick(dt){
   if(S.demo){lastOdoF=null;return}
   if(lastOdoF==null)lastOdoF=S.odo;
   const dm=Math.max(0,S.odo-lastOdoF);lastOdoF=S.odo;
+  if(S.spd<2&&!S.demo){if(!stopT)stopT=Date.now()}else stopT=0;
   if(S.spd>5&&F.man){F.man=false;toast('Ya vas manejando: dejé de contar el motor parado')}
   if(F.gal==null)return;
   let used=0;
@@ -773,13 +783,15 @@ function fuelUI(){
   pan.style.setProperty('--fp',(p*100).toFixed(1)+'%');
   pan.classList.toggle('new',g==null);pan.classList.toggle('low',g!=null&&p<=.25&&p>.12);pan.classList.toggle('vlow',g!=null&&p<=.12);
   pan.classList.toggle('idle',idling());
+  const ib=$('#fidle'),stopped=S.spd<2&&!S.demo&&(S.gpsOk||F.man);
+  ib.hidden=!stopped&&!F.man;ib.classList.toggle('on',F.man);ib.classList.toggle('ask',!F.man&&stopT&&Date.now()-stopT>120000);
+  ib.querySelector('span').textContent=F.man?'Contando':'¿Motor?';
   if($('#fdlg').hidden)return;
   set('fd_gal',g==null?'--':'~'+Math.round(g)+' gal');
   set('fd_rng',rng==null?'Toca "Llené el tanque" o marca la aguja para empezar':'Alcanza para ~'+Math.round(rng)+' millas');
   set('fd_mpg','Tu camión: '+F.mpg.toFixed(1)+' mi/gal '+(F.fills?'(aprendido de '+F.fills+' llenada'+(F.fills>1?'s':'')+')':'(inicial: se ajusta cuando llenes y pongas los galones)'));
   set('fd_since',F.ft?'Desde que llenaste ('+ago(F.ft)+'): '+Math.round(F.mi)+' mi manejando y '+F.idle.toFixed(1)+' h parado con el motor prendido':'Todavía no has marcado una llenada');
   const m=$('#fd_man');m.classList.toggle('on',F.man);m.querySelector('span').textContent=F.man?'Contando motor prendido… (se apaga solo al manejar)':'Estoy parado con el motor prendido';
-  $('#fd_chg').checked=F.chg;set('fd_chgst',batt?(charging()?'Ahora la tablet está cargando':'Ahora la tablet no está cargando'):'Esta tablet no avisa si está cargando: usa el botón');
   $$('.fneedle button').forEach(b=>b.classList.toggle('on',g!=null&&Math.abs(+b.dataset.f*TANK-g)<TANK*.125));
   $('#fd_hist').innerHTML=F.hist.length?F.hist.map(h=>`<div><span>${new Date(h.t).toLocaleDateString('es-US',{month:'short',day:'numeric'})}</span><span>${h.full?'Lleno':'Parcial'}${h.g?' · '+h.g+' gal':''}</span><span>${h.mi} mi</span><b>${h.m?h.m+' mi/gal':''}</b></div>`).join(''):'<p class="fsm">Aquí salen tus llenadas.</p>';
 }
@@ -836,8 +848,7 @@ $('#fpan').addEventListener('click',fOpen);
 $('#fd_fill').addEventListener('click',()=>{fuelFill(fGal());$('#fdlg').hidden=true});
 $('#fd_part').addEventListener('click',()=>{const g=fGal();if(!g){toast('Escribe cuántos galones le echaste');$('#fd_in').focus();return}fuelPart(g);$('#fdlg').hidden=true});
 $$('.fneedle button').forEach(b=>b.addEventListener('click',()=>{fuelSet(+b.dataset.f);fuelUI()}));
-$('#fd_man').addEventListener('click',()=>{F.man=!F.man;fuelUI();toast(F.man?'Contando gasto con el motor prendido. Se apaga solo al manejar':'Ya no cuenta el motor prendido')});
-$('#fd_chg').addEventListener('change',e=>{F.chg=e.target.checked;fuelSave();fuelUI()});
+$('#fd_man').addEventListener('click',idleToggle);$('#fidle').addEventListener('click',idleToggle);
 $('#fd_x').addEventListener('click',()=>{$('#fdlg').hidden=true});
 $('#fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')$('#fdlg').hidden=true});
 $('#turno').addEventListener('click',()=>{
