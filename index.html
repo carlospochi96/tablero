@@ -537,7 +537,7 @@ let WX=null,wxAt=null,wxT=0,windWarnT=0;S.tz=null;
 async function wxTick(force){
   if(S.lat==null)return;const moved=wxAt?hav(wxAt,{lat:S.lat,lon:S.lon}):1e9;
   if(!force&&Date.now()-wxT<600000&&moved<15000)return;wxT=Date.now();
-  try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${S.lat.toFixed(3)}&longitude=${S.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`);
+  try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${S.lat.toFixed(3)}&longitude=${S.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&wind_speed_unit=mph&timezone=auto`);
     const c=j.current;WX={t:c.temperature_2m,code:c.weather_code,ws:c.wind_speed_10m,wg:c.wind_gusts_10m,wd:c.wind_direction_10m,day:!!c.is_day};wxAt={lat:S.lat,lon:S.lon};
     if(j.timezone)setTZ(j.timezone);wxShow()}
   catch(e){wxT=Date.now()-480000}}
@@ -545,7 +545,7 @@ function wxShow(){
   if(!WX)return;$('#wx').hidden=false;const k=wxKind(WX.code);
   $('#wxi').innerHTML=`<svg viewBox="0 0 24 24">${WXI[k==='clear'?(WX.day?'sun':'moon'):k==='ice'?'rain':k]}</svg>`;
   $('#wx').title=WXN[k];$('#wx').classList.toggle('bad',['ice','snow','storm','fog'].includes(k));
-  set('temp',Math.round(WX.t)+'°F');
+  set('temp',Math.round(WX.t)+'°C');
   // viento: la flecha muestra hacia dónde empuja, visto desde el camión
   const rel=((WX.wd+180-S.hdg)%360+360)%360,g=Math.max(WX.ws,WX.wg||0),cross=g*Math.abs(Math.sin((WX.wd-S.hdg)*D));
   $('#wnda').style.transform=`rotate(${rel}deg)`;set('wind',Math.round(WX.ws)+(WX.wg>WX.ws+5?'-'+Math.round(WX.wg):'')+' mph');
