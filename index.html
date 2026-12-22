@@ -85,6 +85,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(8,13,20,.96);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(520px,90vw);text-align:center;z-index:5}
 .toast.on{opacity:1}
+.nav{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
+.nav[hidden]{display:none}
+.navbox{width:min(560px,92vw);background:linear-gradient(180deg,#121b28,#070b11);border-radius:22px;padding:20px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.15),0 20px 50px rgba(0,0,0,.6)}
+.navbox h2{margin:0 0 12px;font:600 20px 'Exo 2',sans-serif}
+.navrow{display:flex;gap:10px}
+.navrow input{flex:1;min-width:0;font:500 19px 'Exo 2',sans-serif;color:#eaf6ff;background:#05090e;border:1px solid rgba(140,210,255,.25);border-radius:14px;padding:14px 16px;outline:none}
+.navrow input:focus{border-color:#3fe0ff;box-shadow:0 0 0 3px rgba(63,224,255,.2)}
+.go{font:700 18px 'Exo 2',sans-serif;color:#04131a;background:linear-gradient(180deg,#9ff6ff,#3fe0ff);border-radius:14px;padding:0 22px}
+.rec{display:grid;gap:8px;margin-top:14px}
+.rec button{text-align:left;font-size:16px;color:var(--ink);background:#0b121b;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec small{color:var(--mut);font-size:13px}
+.navx{display:block;margin:16px auto 0;color:var(--mut);font-size:16px;padding:8px 18px}
 @media (prefers-reduced-motion:reduce){body.over .housing::after{animation:none}.hz-r,[data-hdgicon]{transition:none}}
 @media (max-aspect-ratio:1/1),(max-width:820px){
   body{overflow:auto;grid-template-rows:auto auto}
@@ -133,12 +145,21 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
     <button class="btn sm" id="lim-up" aria-label="Subir límite"><i><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></i></button>
   </div>
   <div class="acts">
+    <button class="btn" id="ir"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><span>Ir a</span></button>
     <button class="btn" id="turno"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></i><span>Nuevo turno</span></button>
     <button class="btn" id="hud"><i><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg></i><span>Espejo</span></button>
     <button class="btn" id="full"><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i><span>Pantalla completa</span></button>
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="nav" id="nav" hidden role="dialog" aria-label="Ir a una dirección">
+  <form class="navbox" id="navf">
+    <h2>¿A dónde vas?</h2>
+    <div class="navrow"><input id="dest" type="search" placeholder="Dirección o lugar" autocomplete="off" enterkeyhint="go"><button class="go" type="submit">Ir</button></div>
+    <div class="rec" id="rec"></div>
+    <button class="navx" type="button" id="navx">Cerrar</button>
+  </form>
+</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
 <script>
@@ -439,6 +460,21 @@ const lim=d=>{S.limit=Math.min(85,Math.max(25,S.limit+d));LS.set('limit',S.limit
 $('#lim-dn').addEventListener('click',()=>lim(-5));
 $('#lim-up').addEventListener('click',()=>lim(5));
 let armed=0,armT=0;
+/* ---------- Ir a: abre la ruta en Google Maps ---------- */
+const recLoad=()=>{try{return JSON.parse(localStorage.getItem('tab_rec'))||[]}catch(e){return[]}};
+function goTo(d){
+  d=d.trim();if(!d)return;
+  localStorage.setItem('tab_rec',JSON.stringify([d,...recLoad().filter(x=>x!==d)].slice(0,4)));
+  $('#nav').hidden=true;
+  location.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+encodeURIComponent(d);
+}
+$('#ir').addEventListener('click',()=>{
+  const r=$('#rec');r.replaceChildren();const L=recLoad();
+  if(L.length){const sm=document.createElement('small');sm.textContent='Recientes';r.append(sm)}
+  L.forEach(d=>{const b=document.createElement('button');b.type='button';b.textContent=d;b.onclick=()=>goTo(d);r.append(b)});
+  $('#dest').value='';$('#nav').hidden=false;setTimeout(()=>$('#dest').focus(),50)});
+$('#navf').addEventListener('submit',e=>{e.preventDefault();goTo($('#dest').value)});
+$('#navx').addEventListener('click',()=>{$('#nav').hidden=true});
 $('#turno').addEventListener('click',()=>{
   const b=$('#turno');
   if(Date.now()-armed<4000){Object.assign(S,{drive:0,brk:0,trip:0,mov:0,max:0,stop:0});armed=0;b.classList.remove('arm');save();render();toast('Turno nuevo: viaje y máxima en cero')}
