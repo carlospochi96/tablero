@@ -96,6 +96,9 @@ body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4
 .rec{display:grid;gap:8px;margin-top:14px}
 .rec{max-height:46vh;overflow:auto}
 .rec button{text-align:left;font-size:16px;color:var(--ink);background:#0b121b;border-radius:12px;padding:10px 14px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow{display:flex;gap:8px}.rrow>button:first-child{flex:1;min-width:0}
+.gm{flex:none;display:grid;justify-items:center;align-content:center;gap:2px;width:74px;font-size:12px;color:var(--mut);background:#0b121b;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.1)}
+.gm svg{width:20px;height:20px;fill:none;stroke:#7fb4ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rec b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.rec em{display:block;font-style:normal;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
 .nbar{position:absolute;top:10px;left:8%;right:8%;display:none;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(18,30,44,.96),rgba(8,13,20,.94));box-shadow:inset 0 0 0 1px rgba(63,224,255,.28),0 10px 26px rgba(0,0,0,.55)}
 body.nav .nbar{display:flex}body.nav .street,body.nav .beam{display:none}
@@ -578,7 +581,7 @@ function demoNav(m){
 const recLoad=()=>{try{return (JSON.parse(localStorage.getItem('tab_dest'))||[]).filter(x=>x&&x.lat!=null)}catch(e){return[]}};
 let found=[],sT=0,sQ=0;
 function list(L,title){
-  found=L;$('#rec').innerHTML=(title?`<small>${esc(title)}</small>`:'')+L.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.n)}</b>${x.d?`<em>${esc(x.d)}</em>`:''}</button>`).join('')}
+  found=L;$('#rec').innerHTML=(title?`<small>${esc(title)}</small>`:'')+L.map((x,i)=>`<div class="rrow"><button type="button" data-i="${i}"><b>${esc(x.n)}</b>${x.d?`<em>${esc(x.d)}</em>`:''}</button><button type="button" class="gm" data-g="${i}" aria-label="Abrir en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Google</button></div>`).join('')}
 function showRec(){const L=recLoad();list(L,L.length?'Recientes':'')}
 async function search(q){
   const my=++sQ;list([],'Buscando…');
@@ -594,7 +597,12 @@ function pick(x){
   $('#nav').hidden=true;$('#dest').blur();route(x)}
 $('#ir').addEventListener('click',()=>{$('#dest').value='';showRec();$('#nav').hidden=false;setTimeout(()=>$('#dest').focus(),50)});
 $('#dest').addEventListener('input',()=>{clearTimeout(sT);const q=$('#dest').value.trim();if(q.length<3){sQ++;showRec();return}sT=setTimeout(()=>search(q),450)});
-$('#rec').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(found[+b.dataset.i])});
+$('#rec').addEventListener('click',e=>{const g=e.target.closest('button[data-g]');if(g){googleGo(found[+g.dataset.g]);return}const b=e.target.closest('button[data-i]');if(b)pick(found[+b.dataset.i])});
+function googleGo(x){
+  localStorage.setItem('tab_dest',JSON.stringify([x,...recLoad().filter(y=>y.n!==x.n||y.d!==x.d)].slice(0,5)));
+  $('#nav').hidden=true;
+  location.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+encodeURIComponent(x.lat.toFixed(6)+','+x.lon.toFixed(6));
+}
 $('#navf').addEventListener('submit',e=>{e.preventDefault();if(found.length)pick(found[0]);else{const q=$('#dest').value.trim();if(q.length>=3)search(q)}});
 $('#navx').addEventListener('click',()=>{$('#nav').hidden=true});
 $('#nend').addEventListener('click',()=>{if(speechSynthesis)speechSynthesis.cancel();stopNav('Ruta terminada')});
