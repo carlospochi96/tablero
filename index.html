@@ -57,15 +57,35 @@ body.demo .demo-tag{display:inline-block}
 .mapmsg{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;color:var(--mut);font-size:15px;padding:0 16px}
 .mapmsg[hidden]{display:none}
 .maplibregl-ctrl-attrib{font-size:11px;background:rgba(5,8,13,.55)!important;color:#7f90a5}.maplibregl-ctrl-attrib a{color:#93a5bb}.maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.5}
-.strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:18px;background:linear-gradient(180deg,#0b121c,#05090e);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(140,210,255,.09)}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 16px;border-left:1px solid rgba(140,210,255,.08)}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.3fr) repeat(5,minmax(0,1fr));border-radius:18px;background:linear-gradient(180deg,#0b121c,#05090e);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(140,210,255,.09)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:center;padding:9px 12px;border-left:1px solid rgba(140,210,255,.08)}
 .it:first-child{border-left:0}
+.fuel{cursor:pointer;grid-template-rows:auto auto auto}.fuel:active{background:rgba(63,224,255,.06)}
+.fbar{grid-column:2;height:6px;border-radius:3px;background:rgba(140,210,255,.12);overflow:hidden;margin-top:4px}
+.fbar i{display:block;height:100%;width:var(--fp,0%);border-radius:3px;background:linear-gradient(90deg,#3fe0ff,#9ff6ff);box-shadow:0 0 8px #3fe0ff;transition:width 1s}
+.fuel.low .fbar i{background:#ffb02e;box-shadow:0 0 8px #ffb02e}.fuel.vlow .fbar i{background:#ff3048;box-shadow:0 0 8px #ff3048}
+.fuel.vlow b{color:#ff8090}
+.fuel small{grid-column:2;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fuel.idle svg{stroke:#ffb02e;filter:drop-shadow(0 0 4px #ffb02e)}
+.fdlg{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}.fdlg[hidden]{display:none}
+.fbox{width:min(560px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#121b28,#070b11);border-radius:22px;padding:20px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.15),0 20px 50px rgba(0,0,0,.6);display:grid;gap:12px}
+.fbox h2{margin:0;font:600 20px 'Exo 2',sans-serif}.fbox h2 small{font-size:13px;color:var(--mut);font-weight:400;margin-left:6px}
+.fbig{display:grid;gap:2px}.fbig b{font:700 34px 'Orbitron',monospace;color:#f0fbff;text-shadow:0 0 12px rgba(63,224,255,.45)}.fbig span{color:#cfe3f5}
+.fsm{margin:0;font-size:14px;color:var(--mut)}
+.frow{display:flex;gap:10px}.frow input{flex:1;min-width:0;font:500 17px 'Exo 2',sans-serif;color:#eaf6ff;background:#05090e;border:1px solid rgba(140,210,255,.25);border-radius:14px;padding:12px 14px;outline:none}
+.frow input:focus{border-color:#3fe0ff}
+.fgo{font:700 16px 'Exo 2',sans-serif;color:#04131a;background:linear-gradient(180deg,#9ff6ff,#3fe0ff);border-radius:14px;padding:0 18px;white-space:nowrap}
+.fman{font-size:16px;color:var(--ink);background:#0b121b;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px rgba(140,210,255,.18)}
+.fman.on{color:#1a1000;background:linear-gradient(180deg,#ffd486,#ffb02e)}
+.fchk{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:15px;color:#cfe3f5}.fchk input{width:22px;height:22px;accent-color:#3fe0ff}
+.fchk small{grid-column:2;color:var(--mut);font-size:13px}
+.fx{color:var(--mut);font-size:16px;padding:8px}
 .it svg{grid-row:span 2;width:28px;height:28px;fill:none;stroke:var(--sc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--sc))}
 [data-hdgicon]{transition:transform .8s}
 .it span{font-size:13px;color:var(--mut)}
 .it p{margin:0;white-space:nowrap}
-.it b{font:600 clamp(18px,3.2vh,26px) 'Orbitron',monospace;color:#f0fbff;text-shadow:0 0 10px rgba(63,224,255,.35)}
-.it em{font-style:normal;font-size:13px;color:var(--mut);margin-left:6px}
+.it b{font:600 clamp(16px,min(3.2vh,1.75vw),26px) 'Orbitron',monospace;color:#f0fbff;text-shadow:0 0 10px rgba(63,224,255,.35)}
+.it em{font-style:normal;font-size:13px;color:var(--mut);margin-left:4px}
 .brl{fill:#7a1019}body.brk .brl{fill:#ff2a3a}
 .brg{opacity:0}body.brk .brg{opacity:1}
 .tbl,.tbr{fill:#5a3a12}body.tl.blk .tbl,body.tr.blk .tbr{fill:#ffb02e}
@@ -166,6 +186,17 @@ body.night .nightf{opacity:.28}
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="fdlg" id="fdlg" hidden role="dialog" aria-label="Diésel">
+  <div class="fbox">
+    <h2>Diésel<small>calculado con las millas del GPS</small></h2>
+    <div class="fbig"><b data-v="fd_gal">--</b><span data-v="fd_rng"></span></div>
+    <p class="fsm" data-v="fd_mpg"></p><p class="fsm" data-v="fd_since"></p>
+    <div class="frow"><input id="fd_in" type="number" inputmode="decimal" min="0" max="80" step="0.1" placeholder="Galones que le echaste (si sabes)"><button class="fgo" id="fd_fill" type="button">Llené el tanque</button></div>
+    <button class="fman" id="fd_man" type="button"><span></span></button>
+    <label class="fchk"><input type="checkbox" id="fd_chg"> Contar el motor prendido cuando el camión está parado y la tablet cargando<small data-v="fd_chgst"></small></label>
+    <button class="fx" id="fd_x" type="button">Cerrar</button>
+  </div>
+</div>
 <div class="nightf" aria-hidden="true"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
@@ -362,7 +393,7 @@ const IC={trip:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><pat
   dir:'<circle cx="12" cy="12" r="9"/><path data-hdgicon d="M12 5l3 8h-6z" style="transform-origin:12px 12px"/>'};
 IC.odo='<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 10v4M11 10v4M15 10v4"/>';
 const STRIP=[['odo','Odómetro','mi'],['trip','Viaje','mi'],['avg','Promedio','mph'],['max','Máxima','mph'],['alt','Altitud','ft'],['dir','Rumbo','']];
-$('#strip').innerHTML=STRIP.map(([k,l,u])=>`<div class="it"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span><p><b data-v="${k}">--</b><em${k==='dir'?' data-v="deg"':''}>${u}</em></p></div>`).join('');
+$('#strip').innerHTML=`<div class="it fuel" id="fuelit" role="button" tabindex="0" aria-label="Diésel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3M7 7h4v4H7z"/></svg><span>Diésel</span><p><b data-v="fuel">--</b><em>gal</em></p><div class="fbar"><i></i></div><small data-v="frng"></small></div>`+STRIP.map(([k,l,u])=>`<div class="it"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span><p><b data-v="${k}">--</b><em${k==='dir'?' data-v="deg"':''}>${u}</em></p></div>`).join('');
 
 /* ---------- pintar datos ---------- */
 const set=(k,v)=>$$(`[data-v="${k}"]`).forEach(e=>{if(e.textContent!==v)e.textContent=v});
@@ -637,6 +668,48 @@ function poiMap(){
 setInterval(()=>{cellTick();speedTick();bridgeTick();poiTick();wxTick();placeTick();alertTick();nightTick();if(WX)wxShow()},2000);
 $('#walert').addEventListener('click',()=>{alHide=alKey;$('#walert').hidden=true});
 
+/* ---------- diésel calculado (hasta que llegue el lector del motor) ---------- */
+// millas del GPS ÷ millas por galón + horas parado con motor prendido × galones por hora
+const TANK=50,IDLE_GPH=0.6;
+const F={gal:LS.get('f_gal',null),mpg:LS.get('f_mpg',8),mi:LS.get('f_mi',0),idle:LS.get('f_idle',0),fills:LS.get('f_fills',0),chg:LS.get('f_chg',true),man:false,warn:LS.get('f_warn',false)};
+let batt=null,lastOdoF=null;
+if(navigator.getBattery)navigator.getBattery().then(b=>{batt=b;b.addEventListener('chargingchange',fuelUI)}).catch(()=>{});
+const charging=()=>!!(batt&&batt.charging);
+const idling=()=>S.spd<2&&!S.demo&&(F.man||(F.chg&&charging()));
+function fuelSave(){['gal','mpg','mi','idle','fills','chg','warn'].forEach(k=>LS.set('f_'+k,F[k]))}
+function fuelTick(dt){
+  if(S.demo){lastOdoF=null;return}
+  if(lastOdoF==null)lastOdoF=S.odo;
+  const dm=Math.max(0,S.odo-lastOdoF);lastOdoF=S.odo;
+  if(S.spd>5&&F.man){F.man=false;fuelUI()}           // ya vas manejando: se apaga el botón
+  if(F.gal==null)return;
+  let used=0;if(dm>0&&dm<1){used+=dm/F.mpg;F.mi+=dm}
+  if(idling()&&dt>0&&dt<15){used+=IDLE_GPH*dt/3600;F.idle+=dt/3600}
+  if(used>0){F.gal=Math.max(0,F.gal-used);fuelSave()}
+  if(F.gal<=TANK*.25&&!F.warn){F.warn=true;fuelSave();
+    const ts=fuelStop();toast('Diésel bajo: ~'+Math.round(F.gal)+' galones'+(ts?'. Truck stop adelante a '+ts:''));speak('Diésel bajo. Te quedan como '+Math.round(F.gal)+' galones'+(ts?'. Hay un truck stop adelante a '+ts.replace(' mi',' millas'):''));beep()}
+}
+function fuelStop(){const c=$('#pois .pt b');return c?c.textContent:''}
+function fuelFill(gal){
+  // si dijo cuántos galones le echó, aprende cuántas millas por galón hace el camión
+  if(gal>0&&F.mi>40){const drive=gal-F.idle*IDLE_GPH;if(drive>1){const m=F.mi/drive;if(m>3&&m<16){F.mpg=F.fills?F.mpg*.6+m*.4:m;F.fills++}}}
+  F.gal=TANK;F.mi=0;F.idle=0;F.warn=false;fuelSave();fuelUI();
+  toast('Tanque lleno: '+TANK+' galones · tu camión hace ~'+F.mpg.toFixed(1)+' millas por galón')}
+function fuelUI(){
+  const g=F.gal,p=g==null?0:g/TANK,rng=g==null?null:g*F.mpg;
+  set('fuel',g==null?'--':String(Math.round(g)));
+  set('frng',rng==null?'Toca para empezar':'alcanza ~'+Math.round(rng)+' mi');
+  const it=$('#fuelit');it.style.setProperty('--fp',(p*100).toFixed(1)+'%');
+  it.classList.toggle('low',g!=null&&p<=.25&&p>.12);it.classList.toggle('vlow',g!=null&&p<=.12);
+  it.classList.toggle('idle',idling());
+  if(!$('#fdlg').hidden){
+    set('fd_gal',g==null?'--':Math.round(g)+' gal');set('fd_rng',rng==null?'Toca "Llené el tanque" para empezar':'Alcanza para ~'+Math.round(rng)+' millas');
+    set('fd_mpg',F.mpg.toFixed(1)+' mi/gal'+(F.fills?' (aprendido de '+F.fills+' llenada'+(F.fills>1?'s':'')+')':' (inicial, se va a ajustar)'));
+    set('fd_since',Math.round(F.mi)+' mi y '+(F.idle).toFixed(1)+' h parado con motor desde que llenaste');
+    $('#fd_man').classList.toggle('on',F.man);$('#fd_man span').textContent=F.man?'Contando motor prendido… (se apaga al manejar)':'Estoy parado con el motor prendido';
+    $('#fd_chg').checked=F.chg;set('fd_chgst',batt?(charging()?'La tablet está cargando ahora':'La tablet no está cargando ahora'):'Esta tablet no avisa si está cargando');
+  }}
+
 /* ---------- reloj de cada segundo ---------- */
 let lastT=performance.now(),lastSave=0,lastBeep=0,dt0=0;
 setInterval(()=>{
@@ -653,6 +726,7 @@ setInterval(()=>{
   else{S.stop+=dt;if(S.stop>=BRK)S.brk=0}
   if(S.spd>S.limit+0.5&&now-lastBeep>2500){beep();lastBeep=now}
   if(now-lastSave>5000){save();lastSave=now}
+  fuelTick(dt);fuelUI();
   render();
 },1000);
 
@@ -682,6 +756,13 @@ const lim=d=>{S.manBase=S.limAuto;S.limit=Math.min(85,Math.max(25,S.limit+d));LS
 $('#lim-dn').addEventListener('click',()=>lim(-5));
 $('#lim-up').addEventListener('click',()=>lim(5));
 let armed=0,armT=0;
+const fOpen=()=>{$('#fd_in').value='';$('#fdlg').hidden=false;fuelUI()};
+$('#fuelit').addEventListener('click',fOpen);$('#fuelit').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')fOpen()});
+$('#fd_fill').addEventListener('click',()=>{const g=parseFloat($('#fd_in').value);fuelFill(isFinite(g)?g:0);$('#fdlg').hidden=true});
+$('#fd_man').addEventListener('click',()=>{F.man=!F.man;fuelUI();toast(F.man?'Contando gasto con el motor prendido. Se apaga solo al manejar':'Ya no cuenta el motor prendido')});
+$('#fd_chg').addEventListener('change',e=>{F.chg=e.target.checked;fuelSave();fuelUI()});
+$('#fd_x').addEventListener('click',()=>{$('#fdlg').hidden=true});
+$('#fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')$('#fdlg').hidden=true});
 $('#turno').addEventListener('click',()=>{
   const b=$('#turno');
   if(Date.now()-armed<4000){Object.assign(S,{drive:0,brk:0,trip:0,mov:0,max:0,stop:0});armed=0;b.classList.remove('arm');save();render();toast('Turno nuevo: viaje y máxima en cero')}
