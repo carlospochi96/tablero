@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#020306">
+<title>Tablero del camión</title>
+<meta name="claude:search" content="Tablero de camión para tablet con estilo de carro moderno: dos relojes redondos con bisel metálico y brillo neón para velocidad y revoluciones, y un camión de caja amarilla en miniatura sobre una base iluminada. Usa el GPS para velocidad, rumbo, millas del viaje, promedio, máxima, altitud, odómetro aproximado, alerta de límite y horas de manejo con aviso de descanso. Tiene direccionales, luces de aviso, modo espejo y pantalla completa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;1,800&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sc:#3fe0ff;--ink:#eef6ff;--mut:#8a9bb0;--line:rgba(140,210,255,.14);--warn:#ff3048}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;color:var(--ink);font:16px/1.3 'Exo 2',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:
+   radial-gradient(circle at 6% 14%,rgba(255,138,42,.22),transparent 9%),
+   radial-gradient(circle at 15% 5%,rgba(255,180,90,.13),transparent 5%),
+   radial-gradient(circle at 91% 9%,rgba(63,224,255,.18),transparent 8%),
+   radial-gradient(circle at 97% 32%,rgba(63,224,255,.10),transparent 7%),
+   radial-gradient(circle at 79% 3%,rgba(255,138,42,.14),transparent 5%),
+   radial-gradient(circle at 3% 72%,rgba(63,224,255,.08),transparent 10%),
+   radial-gradient(circle at 97% 82%,rgba(255,138,42,.10),transparent 10%),
+   radial-gradient(120% 90% at 50% 40%,#0b1220 0%,#04070d 55%,#010204 100%) #020306}
+.wrap{min-height:0;display:grid;padding:12px max(12px,env(safe-area-inset-left,0px)) 4px max(12px,env(safe-area-inset-right,0px))}
+.housing{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.75fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:2px 10px;padding:12px 20px 16px;border-radius:56px 56px 34px 34px;
+  background:linear-gradient(180deg,#141d2b 0%,#0a0f17 22%,#05080d 70%,#070a10 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.14),inset 0 -30px 60px rgba(0,0,0,.55),0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
+.housing::before{content:'';position:absolute;left:14%;right:14%;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,138,42,.85),var(--sc),rgba(255,138,42,.85),transparent);opacity:.75}
+body.hud .housing{transform:scaleX(-1)}
+body.over .housing::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px var(--warn),inset 0 0 60px rgba(255,48,72,.45);animation:fl .9s steps(2) infinite;pointer-events:none}
+@keyframes fl{50%{opacity:0}}
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px}
+.turn svg{width:54px;height:40px;display:block;fill:#13221a;stroke:rgba(77,255,154,.2);stroke-width:1.5}
+body.tl.blk #tl svg,body.tr.blk #tr svg{fill:#4dff9a;stroke:#d2ffe6;filter:drop-shadow(0 0 8px rgba(77,255,154,.9))}
+.tmid{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+.tells{display:flex;gap:16px}
+.tt{color:#1d2836;display:grid}.tt svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tt.g{color:#4dff9a}.tt.a{color:#ffb02e}.tt.x{color:var(--warn)}
+.clock{font:600 22px 'Orbitron',monospace;letter-spacing:1px;color:#e3f6ff;text-shadow:0 0 12px rgba(63,224,255,.45)}
+.gps{font-size:14px;color:var(--mut)}
+.demo-tag{display:none;font-size:13px;font-weight:600;color:#1a1000;background:#ffb02e;border-radius:8px;padding:3px 10px}
+body.demo .demo-tag{display:inline-block}
+.gz{display:grid;place-items:center;min-height:0;overflow:hidden}
+.gz canvas{display:block}
+.ctr{display:grid;align-content:center;justify-items:center;gap:6px;min-height:0}
+.ctr svg.trk{display:block;width:100%;max-width:330px;height:auto}
+.hos{display:flex;align-items:center;gap:12px}
+.hos svg{width:74px;height:74px;flex:none}
+.hz-tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:7}
+.hz-r{fill:none;stroke:var(--sc);stroke-width:7;stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .6s;filter:drop-shadow(0 0 3px var(--sc))}
+.hz-t{fill:var(--ink);font:600 19px 'Orbitron',monospace;text-anchor:middle;dominant-baseline:central}
+.hz-s{fill:var(--mut);font-size:13px;text-anchor:middle;dominant-baseline:central}
+.hos p{margin:0;font-size:15px;color:var(--mut)}
+.hos b{font:600 20px 'Orbitron',monospace;color:var(--ink)}
+.msg{font-size:14px;font-weight:600;margin:2px 0 0;min-height:1.2em}.msg.w{color:#ffb02e}.msg.x{color:var(--warn)}
+.odo{margin:0;font-size:14px;color:var(--mut)}.odo b{font:600 17px 'Orbitron',monospace;color:var(--ink);letter-spacing:1px}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:18px;background:linear-gradient(180deg,#0b121c,#05090e);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(140,210,255,.09)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 16px;border-left:1px solid rgba(140,210,255,.08)}
+.it:first-child{border-left:0}
+.it svg{grid-row:span 2;width:28px;height:28px;fill:none;stroke:var(--sc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--sc))}
+[data-hdgicon]{transition:transform .8s}
+.it span{font-size:13px;color:var(--mut)}
+.it p{margin:0;white-space:nowrap}
+.it b{font:600 clamp(20px,3.6vh,28px) 'Orbitron',monospace;color:#f0fbff;text-shadow:0 0 10px rgba(63,224,255,.35)}
+.it em{font-style:normal;font-size:13px;color:var(--mut);margin-left:6px}
+.spin{transform-box:fill-box;transform-origin:center}
+.tb{fill:#5a3a12}body.tl.blk .tb{fill:#ffb02e}
+.sl{opacity:0}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px max(20px,env(safe-area-inset-left,0px)) 10px}
+.lim,.acts{display:flex;align-items:center;gap:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.btn{display:grid;justify-items:center;gap:4px;min-width:64px;font-size:13px;font-weight:500;color:var(--mut)}
+.btn i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 35% 30%,#1d2838,#090e15);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(140,210,255,.13),0 6px 16px rgba(0,0,0,.55)}
+.btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:focus-visible i{outline:3px solid var(--sc);outline-offset:3px}
+.btn.on i{color:#04131a;background:radial-gradient(circle at 35% 30%,#9ff6ff,#3fe0ff)}
+.btn.arm i{color:#1a1000;background:radial-gradient(circle at 35% 30%,#ffd486,#ffb02e)}
+.sm i{width:46px;height:46px}
+.sign{display:grid;justify-items:center;background:linear-gradient(180deg,#fff,#e9edf2);color:#111;border:3px solid #111;outline:2px solid #fff;border-radius:8px;padding:4px 12px 2px;line-height:1;font-family:system-ui,sans-serif;min-width:66px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.sign span{font-size:12px;font-weight:700}.sign b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+body.over .sign{outline-color:var(--warn);box-shadow:0 0 0 6px rgba(255,48,72,.4)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(8,13,20,.96);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(520px,90vw);text-align:center;z-index:5}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){body.over .housing::after{animation:none}.hz-r,[data-hdgicon]{transition:none}}
+@media (max-aspect-ratio:1/1),(max-width:820px){
+  body{overflow:auto;grid-template-rows:auto auto}
+  .housing{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;border-radius:36px}
+  .ctr{grid-column:1/-1;grid-row:2}.gz{aspect-ratio:1/1}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.it:nth-child(odd){border-left:0}
+  .ctl{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="housing">
+  <div class="topbar">
+    <span class="turn" id="tl" role="img" aria-label="Direccional izquierda"><svg viewBox="0 0 54 40"><path d="M2 20L23 2v10h29v16H23v10z"/></svg></span>
+    <div class="tmid">
+      <div class="tells">
+        <span class="tt" data-tt="gps" title="Señal de GPS"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <span class="tt" data-tt="over" title="Te pasaste del límite"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M12 5v1M6.3 7.3l.7.7M17.7 7.3l-.7.7"/></svg></span>
+        <span class="tt" data-tt="brk" title="Descanso de 30 minutos"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M11 3v3"/></svg></span>
+        <span class="tt" data-tt="h11" title="11 horas de manejo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      </div>
+      <b class="clock" data-v="clock">--:--</b>
+      <span class="gps" data-v="gps">Buscando GPS…</span>
+      <span class="demo-tag">Demo: datos inventados</span>
+    </div>
+    <span class="turn" id="tr" role="img" aria-label="Direccional derecha"><svg viewBox="0 0 54 40"><path d="M52 20L31 2v10H2v16h29v10z"/></svg></span>
+  </div>
+  <div class="gz" id="gzs"><canvas id="cs" role="img" aria-label="Velocímetro"></canvas></div>
+  <div class="ctr">
+    <span id="trk" style="display:block;width:100%"></span>
+    <div class="hos">
+      <svg viewBox="0 0 100 100" aria-label="Horas manejadas"><circle class="hz-tr" cx="50" cy="50" r="42"/><circle class="hz-r" data-hring cx="50" cy="50" r="42" pathLength="100" transform="rotate(-90 50 50)"/><text class="hz-t" x="50" y="46" data-v="drive">0:00</text><text class="hz-s" x="50" y="70">de 11 h</text></svg>
+      <div><p>Puedes manejar <b data-v="left">11:00</b></p><p>Descanso en <b data-v="brkleft">8:00</b></p><p class="msg" data-v="msg"></p></div>
+    </div>
+    <p class="odo">Odómetro <b data-v="odo">--</b> mi</p>
+  </div>
+  <div class="gz" id="gzr"><canvas id="cr" role="img" aria-label="Revoluciones del motor"></canvas></div>
+  <div class="strip" id="strip"></div>
+</section>
+</div>
+
+<footer class="ctl">
+  <div class="lim">
+    <button class="btn sm" id="lim-dn" aria-label="Bajar límite"><i><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></i></button>
+    <div class="sign" aria-label="Límite de velocidad"><span>LÍMITE</span><b data-v="lim">65</b></div>
+    <button class="btn sm" id="lim-up" aria-label="Subir límite"><i><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></i></button>
+  </div>
+  <div class="acts">
+    <button class="btn" id="turno"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></i><span>Nuevo turno</span></button>
+    <button class="btn" id="hud"><i><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg></i><span>Espejo</span></button>
+    <button class="btn" id="full"><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i><span>Pantalla completa</span></button>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const LS={get(k,d){try{const v=localStorage.getItem('tab_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem('tab_'+k,JSON.stringify(v))}catch(e){}}};
+const H11=11*3600,H8=8*3600,BRK=30*60,D=Math.PI/180;
+const ODO0=1115364*0.621371;   // odómetro del PT30 el 22-dic-2026 (1,115,364 km) en millas
+const S={limit:LS.get('limit',65),hud:LS.get('hud',false),
+  drive:LS.get('drive',0),brk:LS.get('brk',0),trip:LS.get('trip',0),mov:LS.get('mov',0),max:LS.get('max',0),hdg:LS.get('hdg',0),odo:LS.get('odo',0),
+  stop:0,spd:0,rpm:null,alt:null,fixT:0,last:null,lastT:0,demo:false,denied:false,gpsMsg:'Buscando GPS…',gpsOk:false,tl:false,tr:false,motor:false};
+if((Date.now()-LS.get('t',Date.now()))/1000>=BRK)S.brk=0;   // si estuvo cerrado 30 min o más, cuenta como descanso
+
+const DIRS=['N','NE','E','SE','S','SO','O','NO'];
+const dir8=h=>DIRS[Math.round(((h%360)+360)%360/45)%8];
+const hm=s=>{s=Math.max(0,Math.floor(s/60));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function mix(cs,f){const p=f*(cs.length-1),i=Math.min(Math.floor(p),cs.length-2),u=p-i,a=hx(cs[i]),b=hx(cs[i+1]);return toHex(a.map((v,j)=>v+(b[j]-v)*u))}
+// azul hasta 60 mph, blanco a 65, ámbar a 70 y rojo a 75; rojo también si pasas el límite
+const spdCol=()=>S.spd>S.limit+0.5?'#ff3048':mix(['#3fe0ff','#eaf6ff','#ffb02e','#ff3048'],Math.min(Math.max((S.spd-60)/15,0),1));
+
+/* ---------- relojes ---------- */
+function mkG(cv,cell,o){return {cv:$(cv),cell:$(cell),st:document.createElement('canvas'),o,val:0,key:'',sig:''}}
+const GS=mkG('#cs','#gzs',{max:100,minor:2,major:10,div:1,unit:'mph',red:0});
+const GR=mkG('#cr','#gzr',{max:3000,minor:100,major:500,div:100,unit:'rpm x100',red:2500});
+function size(g){const r=g.cell.getBoundingClientRect(),s=Math.floor(Math.min(r.width,r.height));if(s<60)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);g.cv.style.width=g.cv.style.height=s+'px';g.cv.width=g.cv.height=Math.round(s*dpr);g.key='';g.sig=''}
+function drawStatic(g,col){
+  const W=g.cv.width,R=W/2,o=g.o,s=g.st;s.width=s.height=W;const c=s.getContext('2d');c.translate(R,R);
+  const A0=135*D,SW=270*D,ang=v=>A0+v/o.max*SW;
+  let gr=c.createLinearGradient(-R,-R,R,R);[[0,'#6a7584'],[.22,'#161c25'],[.48,'#424c5a'],[.72,'#0a0e14'],[1,'#2c3440']].forEach(([p,v])=>gr.addColorStop(p,v));
+  c.beginPath();c.arc(0,0,R*.995,0,7);c.fillStyle=gr;c.fill();
+  c.beginPath();c.arc(0,0,R*.955,0,7);c.fillStyle='#020306';c.fill();
+  gr=c.createRadialGradient(0,-R*.25,R*.05,0,0,R*.95);gr.addColorStop(0,'#15222f');gr.addColorStop(.55,'#08101a');gr.addColorStop(1,'#020407');
+  c.beginPath();c.arc(0,0,R*.94,0,7);c.fillStyle=gr;c.fill();
+  c.strokeStyle='rgba(255,255,255,.03)';c.lineWidth=1;for(let r=.4;r<.92;r+=.03){c.beginPath();c.arc(0,0,R*r,0,7);c.stroke()}
+  c.lineCap='round';
+  c.save();c.shadowColor=col;c.shadowBlur=R*.14;c.globalAlpha=.2;c.strokeStyle=col;c.lineWidth=R*.075;c.beginPath();c.arc(0,0,R*.86,A0,A0+SW);c.stroke();c.restore();
+  c.save();c.globalAlpha=.55;c.strokeStyle=col;c.lineWidth=Math.max(1,R*.006);c.beginPath();c.arc(0,0,R*.91,A0,A0+SW);c.stroke();c.restore();
+  if(o.red){c.save();c.shadowColor='#ff3048';c.shadowBlur=R*.06;c.strokeStyle='#ff3048';c.lineWidth=R*.04;c.lineCap='butt';c.beginPath();c.arc(0,0,R*.86,ang(o.red),A0+SW);c.stroke();c.restore()}
+  for(let v=0;v<=o.max+1e-6;v+=o.minor){
+    const a=ang(v),mj=Math.abs(v%o.major)<1e-6,md=Math.abs(v%(o.major/2))<1e-6,red=o.red&&v>=o.red;
+    c.save();c.rotate(a);c.beginPath();c.moveTo(R*.815,0);c.lineTo(R*(mj?.69:md?.735:.77),0);
+    c.lineWidth=R*(mj?.02:md?.012:.007);c.strokeStyle=red?'#ff4a5e':mj?'#ffffff':col;c.globalAlpha=mj?1:md?.9:.65;
+    if(mj){c.shadowColor=red?'#ff3048':col;c.shadowBlur=R*.05}c.lineCap='butt';c.stroke();c.restore()}
+  c.font=`italic 800 ${R*.135}px "Exo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  for(let v=0;v<=o.max;v+=o.major){const a=ang(v),red=o.red&&v>=o.red;
+    c.save();c.shadowColor=red?'#ff3048':col;c.shadowBlur=R*.07;c.fillStyle=red?'#ff7b8a':'#f3f8ff';c.fillText(String(v/o.div),Math.cos(a)*R*.565,Math.sin(a)*R*.565);c.restore()}
+  gr=c.createRadialGradient(0,-R*.1,R*.02,0,0,R*.36);gr.addColorStop(0,'#101b28');gr.addColorStop(1,'#03060a');
+  c.save();c.shadowColor=col;c.shadowBlur=R*.09;c.beginPath();c.arc(0,0,R*.36,0,7);c.fillStyle=gr;c.fill();c.restore();
+  c.save();c.globalAlpha=.6;c.strokeStyle=col;c.lineWidth=R*.009;c.beginPath();c.arc(0,0,R*.36,0,7);c.stroke();c.restore();
+  c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.beginPath();c.arc(0,0,R*.33,0,7);c.stroke();
+  c.font=`600 ${R*.07}px "Exo 2",sans-serif`;c.fillStyle='rgba(220,235,255,.6)';c.fillText(o.unit,0,R*.2);
+  c.save();c.beginPath();c.arc(0,0,R*.94,0,7);c.clip();gr=c.createLinearGradient(-R,-R,R*.3,R*.3);
+  gr.addColorStop(0,'rgba(255,255,255,.11)');gr.addColorStop(.45,'rgba(255,255,255,.025)');gr.addColorStop(.46,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(-R,-R,2*R,2*R);c.restore();
+}
+function drawG(g,col,txt,cap){
+  const W=g.cv.width;if(!W)return;
+  const sig=col+'|'+g.val.toFixed(2)+'|'+txt+'|'+W;if(sig===g.sig)return;g.sig=sig;
+  if(g.key!==col+W){drawStatic(g,col);g.key=col+W}
+  const c=g.cv.getContext('2d'),R=W/2,o=g.o;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);c.drawImage(g.st,0,0);c.translate(R,R);
+  const A0=135*D,SW=270*D,f=Math.min(Math.max(g.val/o.max,0),1),a=A0+f*SW;
+  if(f>.002){c.save();c.lineCap='round';c.shadowColor=col;c.shadowBlur=R*.1;c.strokeStyle=col;c.lineWidth=R*.036;c.beginPath();c.arc(0,0,R*.86,A0,a);c.stroke();
+    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=R*.01;c.beginPath();c.arc(0,0,R*.86,A0,a);c.stroke();c.restore()}
+  c.save();c.rotate(a);const gr=c.createLinearGradient(R*.38,0,R*.86,0);gr.addColorStop(0,col);gr.addColorStop(1,'#ffffff');
+  c.shadowColor=col;c.shadowBlur=R*.09;c.fillStyle=gr;c.beginPath();c.moveTo(R*.385,-R*.026);c.lineTo(R*.86,-R*.005);c.lineTo(R*.86,R*.005);c.lineTo(R*.385,R*.026);c.closePath();c.fill();c.restore();
+  c.textAlign='center';c.textBaseline='middle';
+  c.save();c.font=`700 ${R*(txt.length>3?.18:.25)}px Orbitron,monospace`;c.shadowColor=col;c.shadowBlur=R*.09;c.fillStyle='#f2fdff';c.fillText(txt,0,-R*.03);c.restore();
+  if(cap){c.font=`500 ${R*.056}px "Exo 2",sans-serif`;c.fillStyle='rgba(200,215,235,.7)';c.fillText(cap,0,R*.66)}
+}
+const roG=new ResizeObserver(()=>{size(GS);size(GR)});roG.observe(GS.cell);roG.observe(GR.cell);
+if(document.fonts)document.fonts.ready.then(()=>{GS.key=GR.key='';GS.sig=GR.sig=''});
+
+/* ---------- camión en miniatura ---------- */
+function truckSVG(){
+  let ribs='',dot='',riv='';
+  for(let x=56;x<372;x+=36)ribs+=`<path d="M${x} 30V192" stroke="#8a5600" stroke-opacity=".35" stroke-width="2.2"/><path d="M${x+2.2} 30V192" stroke="#fff6c8" stroke-opacity=".5" stroke-width="1"/>`;
+  for(let x=24,i=0;x<372;x+=14,i++)dot+=`<rect x="${x}" y="207" width="14" height="5" fill="${i%2?'#f2f2f2':'#d8222c'}"/>`;
+  for(let x=26;x<378;x+=14)riv+=`<circle cx="${x}" cy="22" r="1.1"/><circle cx="${x}" cy="199" r="1.1"/>`;
+  const wheel=(cx,rear)=>{let h='',l='';
+    for(let i=0;i<10;i++){const a=i*36*D;h+=`<circle cx="${(17.5*Math.cos(a)).toFixed(2)}" cy="${(17.5*Math.sin(a)).toFixed(2)}" r="3.5"/>`}
+    for(let i=0;i<10;i++){const a=(i*36+18)*D;l+=`<circle cx="${(11.6*Math.cos(a)).toFixed(2)}" cy="${(11.6*Math.sin(a)).toFixed(2)}" r="1.5"/>`}
+    return `<g transform="translate(${cx} 232)"><circle r="40" fill="url(#tT)"/><circle r="38.2" fill="none" stroke="#303236" stroke-width="2.2" stroke-dasharray="2.4 2.6"/>
+<circle r="33.5" fill="none" stroke="#fff" stroke-opacity=".06"/><path d="M-30-22A38 38 0 0 1 10-36" stroke="#fff" stroke-opacity=".13" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+${rear?'<circle r="29.5" fill="#040506"/>':''}<circle r="27" fill="url(#tR)"/><circle r="27" fill="none" stroke="#f4f8fb" stroke-opacity=".75" stroke-width="1.4"/><circle r="23.5" fill="none" stroke="#000" stroke-opacity=".3"/>
+<g class="spin"><circle r="27" fill="none"/><g fill="url(#tH)">${h}</g><circle r="13.6" fill="none" stroke="#8d97a3" stroke-width="1"/><g fill="#d7dde4" stroke="#4a525c" stroke-width=".6">${l}</g><circle r="8.5" fill="url(#tHub)"/><circle r="3" fill="#59626d"/></g></g>`};
+  const cab='M402 214V72Q402 44 430 44H496Q514 44 522 60L548 120L590 126Q612 130 616 152L620 206Q620 214 612 214Z';
+  const tk=`<g id="tk">
+<rect x="18" y="212" width="510" height="26" fill="url(#tAO)"/>
+<rect x="16" y="212" width="530" height="12" rx="2" fill="#14181d"/><rect x="16" y="212" width="530" height="1.5" fill="#fff" opacity=".08"/>
+<rect x="8" y="232" width="48" height="7" rx="2" fill="#2a3038"/><path d="M22 224v8M42 224v8" stroke="#2a3038" stroke-width="4"/>
+<rect x="92" y="214" width="9" height="58" rx="2" fill="#0b0d10"/><rect x="92" y="262" width="9" height="4" fill="#3a414b"/>
+<rect x="214" y="222" width="86" height="18" rx="9" fill="url(#tTank)"/><rect x="306" y="220" width="52" height="26" rx="3" fill="#1b2027"/><path d="M314 224v18M324 224v18M334 224v18M344 224v18" stroke="#2b323b" stroke-width="2"/>
+<rect x="386" y="4" width="12" height="212" rx="3" fill="url(#tCv)"/><rect x="383" y="108" width="18" height="72" rx="5" fill="url(#tCv)"/><rect x="383" y="108" width="18" height="72" rx="5" fill="url(#tPerf)"/><path d="M386 4l12-3v8h-12z" fill="#3a414b"/>
+<rect x="20" y="26" width="360" height="172" fill="url(#tY)"/><rect x="20" y="38" width="360" height="24" fill="url(#tRefl)"/>${ribs}<rect x="20" y="166" width="360" height="32" fill="url(#tLow)"/>
+<rect x="16" y="16" width="368" height="12" rx="3" fill="url(#tC)"/><rect x="16" y="194" width="368" height="20" rx="2" fill="url(#tC)"/>${dot}<g fill="#7d8792">${riv}</g>
+<rect x="12" y="16" width="12" height="198" rx="3" fill="url(#tCv)"/><rect x="376" y="16" width="10" height="198" rx="3" fill="url(#tCv)"/>
+<ellipse cx="9" cy="163" rx="12" ry="20" fill="url(#tGR)"/><rect x="9" y="150" width="6" height="26" rx="2" fill="#ff2a3a"/><rect class="tb" x="9" y="130" width="6" height="14" rx="2"/>
+<g fill="#ffa21a"><rect x="30" y="11" width="12" height="5" rx="2"/><rect x="358" y="11" width="12" height="5" rx="2"/><rect x="196" y="197" width="10" height="6" rx="2"/></g>
+<path d="${cab}" fill="url(#tY)"/><path d="${cab}" fill="url(#tCabR)"/>
+<path d="M410 52Q414 47 430 47H496Q510 47 517 60" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g fill="#ffa21a"><rect x="428" y="38" width="10" height="6" rx="2"/><rect x="446" y="38" width="10" height="6" rx="2"/><rect x="464" y="38" width="10" height="6" rx="2"/></g>
+<path d="M416 60H492Q502 60 506 68L528 118H416Z" fill="url(#tG)" stroke="#07090c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M426 64h20l-22 50h-8v-10z" fill="#fff" opacity=".16"/><path d="M454 64h8l-22 50h-8z" fill="#fff" opacity=".08"/>
+<path d="M514 58L526 60L552 118H538Z" fill="url(#tG)"/>
+<rect x="410" y="126" width="126" height="80" rx="6" fill="none" stroke="#6b4200" stroke-opacity=".45" stroke-width="2"/><path d="M414 127.6H532" stroke="#fff" stroke-opacity=".45"/>
+<rect x="508" y="138" width="20" height="5" rx="2.5" fill="url(#tC)"/>
+<path d="M530 84L556 94V150" stroke="#c9d1da" stroke-width="3" fill="none"/><rect x="552" y="70" width="14" height="58" rx="4" fill="#0e1116"/><rect x="554" y="72" width="3" height="54" rx="1.5" fill="#fff" opacity=".2"/><rect x="553" y="134" width="12" height="18" rx="4" fill="#0e1116"/>
+<path d="M548 121L612 131" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M548 124L612 134" stroke="#7a4b00" stroke-opacity=".35" stroke-width="1.5"/>
+<path d="M566 150l6 20M576 150l6 20M586 150l6 20" stroke="#2a1a00" stroke-width="4" stroke-linecap="round"/>
+<path d="M466 232A56 56 0 0 1 578 232" stroke="#111418" stroke-width="9" fill="none"/><path d="M470 232A52 52 0 0 1 574 232Z" fill="#06080b"/>
+<rect x="404" y="214" width="62" height="32" rx="15" fill="url(#tC)"/><path d="M420 214v32M450 214v32" stroke="#2a3038" stroke-width="4"/><circle cx="459" cy="222" r="3" fill="#59626d"/>
+${wheel(150,true)}${wheel(522,false)}
+<ellipse cx="634" cy="148" rx="30" ry="18" fill="url(#tGL)"/>
+<path d="M588 134L614 138Q620 140 620 148V160L586 156Z" fill="url(#tLens)"/><circle cx="603" cy="147" r="5" fill="#fff" opacity=".9"/>
+<rect class="tb" x="586" y="160" width="16" height="7" rx="3"/>
+<rect x="612" y="138" width="12" height="66" rx="3" fill="url(#tCv)"/><path d="M615 144v54M618 144v54M621 144v54" stroke="#3a414b" stroke-width="1"/>
+<rect x="584" y="200" width="52" height="22" rx="6" fill="url(#tC)"/><rect x="590" y="202" width="40" height="2" fill="#fff" opacity=".7"/>
+</g>`;
+  let sl='';for(let i=0;i<9;i++)sl+=`<rect x="${-90+i*90}" y="${30+(i%3)*14}" width="60" height="2.5" rx="1.2"/>`;
+  const st=(id,a,b,stops)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${a}" y2="${b}">${stops.map(([p,c,o])=>`<stop offset="${p}" stop-color="${c}"${o!=null?` stop-opacity="${o}"`:''}/>`).join('')}</linearGradient>`;
+  const rg=(id,attr,stops)=>`<radialGradient id="${id}" ${attr}>${stops.map(([p,c,o])=>`<stop offset="${p}" stop-color="${c}"${o!=null?` stop-opacity="${o}"`:''}/>`).join('')}</radialGradient>`;
+  const chrome=[[0,'#ffffff'],[.25,'#dfe5eb'],[.5,'#8a949f'],[.56,'#646e7a'],[.8,'#c3cbd4'],[1,'#f0f4f7']];
+  return `<svg class="trk" viewBox="0 0 660 330" role="img" aria-label="Tu camión de caja amarilla en miniatura"><defs>
+${st('tY',0,1,[[0,'#fff3b0'],[.07,'#ffe14d'],[.4,'#ffc61a'],[.75,'#f2a900'],[1,'#c07e00']])}
+${st('tRefl',1,0,[[0,'#fff',0],[.15,'#fff',.34],[.85,'#fff',.34],[1,'#fff',0]])}
+${st('tLow',0,1,[[0,'#7a4a00',0],[1,'#7a4a00',.4]])}
+${st('tCabR',0,1,[[0,'#fff',.35],[.45,'#fff',0]])}
+${st('tC',0,1,chrome)}${st('tCv',1,0,chrome)}
+${st('tG',.6,1,[[0,'#8fc3ee'],[.35,'#2f5679'],[.7,'#0e1a2a'],[1,'#060b13']])}
+${st('tTank',0,1,[[0,'#8b95a1'],[.5,'#3a424c'],[1,'#6f7884']])}
+${st('tAO',0,1,[[0,'#000',.55],[1,'#000',0]])}
+${st('tLens',0,1,[[0,'#ffffff'],[.5,'#d6eeff'],[1,'#7fa6c8']])}
+${st('tBand',0,1,[[0,'#0d1520'],[1,'#020407']])}
+${st('tFade',0,1,[[0,'#fff',.55],[.5,'#fff',0]])}
+${rg('tT','',[[0,'#0d0d0e'],[.78,'#141516'],[.9,'#2a2c2f'],[1,'#0a0a0b']])}
+${rg('tR','cx=".38" cy=".32" r=".8"',[[0,'#ffffff'],[.35,'#e3e8ee'],[.7,'#9aa4b0'],[1,'#545d68']])}
+${rg('tH','',[[0,'#05070a'],[.8,'#1a1f26'],[1,'#6c7581']])}
+${rg('tHub','cx=".35" cy=".3"',[[0,'#ffffff'],[.5,'#c9d1da'],[1,'#5d6772']])}
+${rg('tGR','',[[0,'#ff2a3a',.55],[1,'#ff2a3a',0]])}
+${rg('tGL','',[[0,'#dff7ff',.85],[1,'#dff7ff',0]])}
+${rg('tTop','cy=".4"',[[0,'#1a2a3d'],[.7,'#0a111b'],[1,'#05080d']])}
+<pattern id="tPerf" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#2f363f"/></pattern>
+<filter id="fb" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+<clipPath id="cpl"><ellipse cx="330" cy="284" rx="300" ry="38"/></clipPath>
+<mask id="mR"><rect x="0" y="272" width="660" height="58" fill="url(#tFade)"/></mask>
+</defs>
+<ellipse cx="330" cy="298" rx="300" ry="38" fill="#020407"/><rect x="30" y="284" width="600" height="14" fill="url(#tBand)"/>
+<ellipse cx="330" cy="284" rx="300" ry="38" fill="url(#tTop)"/>
+<ellipse cx="330" cy="284" rx="300" ry="38" fill="none" style="stroke:var(--sc)" stroke-width="8" opacity=".5" filter="url(#fb)"/>
+<ellipse cx="330" cy="284" rx="300" ry="38" fill="none" style="stroke:var(--sc)" stroke-width="2"/>
+<g clip-path="url(#cpl)"><g mask="url(#mR)" opacity=".4"><use href="#tk" transform="matrix(1 0 0 -1 0 544)"/></g></g>
+<ellipse cx="322" cy="273" rx="292" ry="8" fill="#000" opacity=".85" filter="url(#fb)"/>
+<g class="sl" fill="#bfefff">${sl}</g>
+${tk}</svg>`;
+}
+$('#trk').innerHTML=truckSVG();
+
+/* ---------- datos de abajo ---------- */
+const IC={trip:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>',
+  avg:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+  max:'<path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/>',
+  alt:'<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
+  dir:'<circle cx="12" cy="12" r="9"/><path data-hdgicon d="M12 5l3 8h-6z" style="transform-origin:12px 12px"/>'};
+const STRIP=[['trip','Viaje','mi'],['avg','Promedio','mph'],['max','Máxima','mph'],['alt','Altitud','ft'],['dir','Rumbo','']];
+$('#strip').innerHTML=STRIP.map(([k,l,u])=>`<div class="it"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span><p><b data-v="${k}">--</b><em${k==='dir'?' data-v="deg"':''}>${u}</em></p></div>`).join('');
+
+/* ---------- pintar datos ---------- */
+const set=(k,v)=>$$(`[data-v="${k}"]`).forEach(e=>{if(e.textContent!==v)e.textContent=v});
+const tt=(k,c)=>$$(`[data-tt="${k}"]`).forEach(e=>e.className='tt '+c);
+function render(){
+  const over=S.spd>S.limit+0.5;
+  document.body.style.setProperty('--sc',spdCol());
+  set('lim',String(S.limit));
+  set('dir',dir8(S.hdg));set('deg',Math.round(S.hdg)%360+'°');
+  set('trip',S.trip.toFixed(1));
+  set('avg',S.mov>120?(S.trip/(S.mov/3600)).toFixed(0):'--');
+  set('max',String(Math.round(S.max)));
+  set('alt',S.alt==null?'--':Math.round(S.alt).toLocaleString('en-US'));
+  set('odo',Math.round(ODO0+S.odo).toLocaleString('en-US'));
+  set('drive',hm(S.drive));set('left',hm(H11-S.drive));set('brkleft',hm(H8-S.brk));
+  let m='',c='';
+  if(S.drive>=H11){m='Llegaste a las 11 horas';c='x'}
+  else if(S.brk>=H8){m='Toca tu descanso de 30 min';c='x'}
+  else if(S.brk>=H8-1800){m='Descanso en menos de 30 min';c='w'}
+  else if(S.spd<=5&&S.stop>=60&&S.brk>0){m=`Parado ${Math.floor(S.stop/60)} min (a los 30 es descanso)`}
+  set('msg',m);$$('[data-v="msg"]').forEach(e=>e.className='msg '+c);
+  $$('[data-hring]').forEach(e=>e.style.strokeDasharray=`${Math.min(S.drive/H11*100,100).toFixed(1)} 100`);
+  $$('[data-hdgicon]').forEach(e=>e.style.transform=`rotate(${Math.round(S.hdg)}deg)`);
+  tt('gps',S.demo?'':S.gpsOk?'g':S.denied?'x':'a');
+  tt('over',over?'x':'');
+  tt('brk',S.brk>=H8?'x':S.brk>=H8-1800?'a':'');
+  tt('h11',S.drive>=H11?'x':S.drive>=H11-3600?'a':'');
+  document.body.classList.toggle('over',over);
+  document.body.classList.toggle('demo',S.demo);
+  set('clock',new Date().toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'}));
+  set('gps',S.gpsMsg);
+  $('#hud').classList.toggle('on',S.hud);
+}
+
+/* ---------- guardar ---------- */
+const KEYS=['drive','brk','trip','mov','max','hdg','odo'];
+function save(){if(S.demo)return;KEYS.forEach(k=>LS.set(k,S[k]));LS.set('t',Date.now())}
+
+/* ---------- GPS ---------- */
+const hav=(a,b)=>{const R=6371000,r=D,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const bear=(a,b)=>{const r=D,y=Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r),x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r);return (Math.atan2(y,x)/r+360)%360};
+function onFix(co,t){
+  if(S.demo)return;
+  const p={lat:co.latitude,lon:co.longitude};
+  S.fixT=Date.now();S.gpsOk=true;S.gpsMsg='GPS ±'+Math.round(co.accuracy*3.28084)+' ft';
+  let mph=(co.speed!=null&&!isNaN(co.speed))?co.speed*2.23694:null;
+  if(co.accuracy<=35){
+    if(S.last){const dm=hav(S.last,p),ds=(t-S.lastT)/1000;
+      if(mph==null&&ds>0)mph=dm/ds*2.23694;
+      if(mph>2){S.trip+=dm/1609.344;S.odo+=dm/1609.344}
+      if((co.heading==null||isNaN(co.heading))&&dm>15)S.hdg=bear(S.last,p)}
+    S.last=p;S.lastT=t}
+  S.spd=mph&&mph>=1?mph:0;
+  if(co.heading!=null&&!isNaN(co.heading)&&S.spd>2)S.hdg=co.heading;
+  if(co.altitude!=null)S.alt=co.altitude*3.28084;
+  S.max=Math.max(S.max,S.spd);
+  render();
+}
+let saved=null;
+function demoOn(msg){
+  if(S.demo)return;saved={};KEYS.concat('alt','rpm').forEach(k=>saved[k]=S[k]);
+  Object.assign(S,{demo:true,rpm:1400,drive:3*3600+12*60,brk:2*3600+5*60,trip:148.6,mov:3*3600+12*60,max:68,alt:2350,spd:58,hdg:72,stop:0,gpsMsg:msg});render();
+}
+function demoOff(){if(!S.demo)return;Object.assign(S,saved);S.demo=false;S.spd=0;S.stop=0;render()}
+function startGPS(){
+  if(!('geolocation' in navigator)){demoOn('Este equipo no tiene GPS');return}
+  try{navigator.geolocation.watchPosition(
+    p=>{if(S.demo)demoOff();onFix(p.coords,p.timestamp)},
+    e=>{if(e.code===1){S.denied=true;demoOn('GPS bloqueado aquí. Mostrando demo')}else{S.gpsOk=false;S.gpsMsg='Buscando GPS…'}},
+    {enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+  catch(e){demoOn('GPS no disponible')}
+}
+
+/* ---------- sonido, pantalla encendida y avisos ---------- */
+let ac=null,wl=null;
+function initAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,v,type){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(){tone(880,.13,.12);setTimeout(()=>tone(880,.13,.12),220)}
+async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+addEventListener('pointerdown',()=>{initAudio();wake()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+let tT=0;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3500)}
+
+/* ---------- reloj de cada segundo ---------- */
+let lastT=performance.now(),lastSave=0,lastBeep=0,dt0=0;
+setInterval(()=>{
+  const now=performance.now();let dt=(now-lastT)/1000;lastT=now;
+  if(dt>15){S.stop+=dt;if(S.stop>=BRK)S.brk=0;dt=0}   // la tablet estuvo dormida: cuenta como parado
+  if(S.demo){dt0+=dt;
+    S.spd=Math.max(0,60+9*Math.sin(dt0/14)+3*Math.sin(dt0/5));
+    S.hdg=(S.hdg+0.6*Math.sin(dt0/30)+360)%360;S.alt+=Math.sin(dt0/15)*.8;
+    S.trip+=S.spd*dt/3600;S.odo+=S.spd*dt/3600;S.max=Math.max(S.max,S.spd);
+    S.rpm=650+S.spd*22+40*Math.sin(dt0/3);
+  }else if(S.fixT&&Date.now()-S.fixT>10000){S.spd=0;S.gpsOk=false;S.gpsMsg='Sin señal GPS'}
+  if(S.spd>5){S.drive+=dt;S.brk+=dt;S.mov+=dt;S.stop=0}
+  else{S.stop+=dt;if(S.stop>=BRK)S.brk=0}
+  if(S.spd>S.limit+0.5&&now-lastBeep>2500){beep();lastBeep=now}
+  if(now-lastSave>5000){save();lastSave=now}
+  render();
+},1000);
+
+/* ---------- direccionales (de verdad llegan con el lector del motor; en demo parpadean solas) ---------- */
+let ph=false;
+setInterval(()=>{
+  if(S.demo){const s=(Date.now()/1000)%30;S.tl=s<6;S.tr=s>=15&&s<21}else if(!S.motor){S.tl=false;S.tr=false}
+  const any=S.tl||S.tr;ph=any?!ph:false;
+  document.body.classList.toggle('tl',S.tl);document.body.classList.toggle('tr',S.tr);document.body.classList.toggle('blk',ph);
+  if(any)tone(ph?1900:1500,.015,.05);
+},380);
+
+/* ---------- animación: agujas, llantas y rayas de velocidad ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const spins=$$('.spin'),slG=$('.sl');
+let wA=0,rd=0,lf=performance.now();
+function frame(t){
+  const dt=Math.min((t-lf)/1000,.1);lf=t;const k=reduce?1:Math.min(1,dt*5);
+  GS.val+=(S.spd-GS.val)*k;GR.val+=((S.rpm==null?0:S.rpm)-GR.val)*k;
+  drawG(GS,spdCol(),String(Math.round(S.spd)),'');
+  drawG(GR,'#ff8a2a',S.rpm==null?'--':String(Math.round(S.rpm/10)*10),S.rpm==null?'Se activa con el lector del motor':'');
+  if(!reduce&&S.spd>0){const v=S.spd*0.44704;wA=(wA+v*dt*20)%360;rd=(rd+v*dt*14)%90;
+    spins.forEach(e=>e.style.transform=`rotate(${wA.toFixed(1)}deg)`);
+    slG.setAttribute('transform',`translate(${(-rd).toFixed(1)} 0)`);slG.style.opacity=(Math.min(S.spd/70,1)*.6).toFixed(2)}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- botones ---------- */
+const lim=d=>{S.limit=Math.min(85,Math.max(25,S.limit+d));LS.set('limit',S.limit);render()};
+$('#lim-dn').addEventListener('click',()=>lim(-5));
+$('#lim-up').addEventListener('click',()=>lim(5));
+let armed=0,armT=0;
+$('#turno').addEventListener('click',()=>{
+  const b=$('#turno');
+  if(Date.now()-armed<4000){Object.assign(S,{drive:0,brk:0,trip:0,mov:0,max:0,stop:0});armed=0;b.classList.remove('arm');save();render();toast('Turno nuevo: horas y viaje en cero')}
+  else{armed=Date.now();b.classList.add('arm');toast('Toca otra vez Nuevo turno para borrar las horas y el viaje');
+    clearTimeout(armT);armT=setTimeout(()=>{armed=0;b.classList.remove('arm')},4000)}
+});
+$('#hud').addEventListener('click',()=>{S.hud=!S.hud;document.body.classList.toggle('hud',S.hud);LS.set('hud',S.hud);render();
+  toast(S.hud?'Espejo encendido: pon la tablet bajo el parabrisas':'Espejo apagado')});
+$('#full').addEventListener('click',()=>{
+  const d=document,no=()=>toast('La pantalla completa funciona al abrir el tablero en Chrome de la tablet');
+  wake();
+  if(d.fullscreenElement){d.exitFullscreen().catch(()=>{});return}
+  if(!d.fullscreenEnabled||!d.documentElement.requestFullscreen){no();return}
+  d.documentElement.requestFullscreen().catch(no);
+});
+
+document.body.classList.toggle('hud',S.hud);
+render();
+startGPS();
+}
+</script>
+</body>
+</html>
