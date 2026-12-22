@@ -79,9 +79,11 @@ body.demo .demo-tag{display:inline-block}
 .fidle{flex:none;display:none;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#1a1000;background:#ffb02e;border-radius:10px;padding:4px 8px;box-shadow:0 0 12px rgba(255,176,46,.5)}
 .fidle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .fpan.idle .fidle{display:flex}
-.fib[hidden]{display:none}.btn.fib.ask i{color:#1a1000;background:radial-gradient(circle at 35% 30%,#ffd486,#ffb02e);animation:fask 1s infinite alternate}
-.btn.fib.on i{color:#1a1000;background:radial-gradient(circle at 35% 30%,#ffd486,#ffb02e);box-shadow:0 0 16px rgba(255,176,46,.7)}.fib.on span{color:#ffb02e}
-@keyframes fask{to{box-shadow:0 0 0 6px rgba(255,176,46,.25),0 0 18px rgba(255,176,46,.6)}}
+.feng{flex:none;display:grid;justify-items:center;align-content:center;gap:3px;width:118px;height:66px;border-radius:18px;font-size:13px;font-weight:700;line-height:1.1;text-align:center;color:var(--mut);
+  background:linear-gradient(180deg,#0e1722,#060a10);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(140,210,255,.12),0 6px 16px rgba(0,0,0,.45);transition:background .3s,color .3s}
+.feng svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.feng.on{color:#04140b;background:linear-gradient(180deg,#9dffc6,#3fe08a);box-shadow:0 0 18px rgba(63,224,138,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.feng:focus-visible{outline:3px solid var(--sc);outline-offset:3px}
 .fpan.low .ftrack i{background:linear-gradient(90deg,#d97a00,#ffb02e);box-shadow:0 0 12px rgba(255,176,46,.8)}.fpan.low .fpi{stroke:#ffb02e}
 .fpan.vlow .ftrack i{background:#ff3048;box-shadow:0 0 14px rgba(255,48,72,.9)}.fpan.vlow .fpi{stroke:#ff3048}.fpan.vlow .fnum b{color:#ff8090}
 .fpan.vlow{animation:fblink 1.2s infinite alternate}@keyframes fblink{to{box-shadow:inset 0 0 0 2px rgba(255,48,72,.8),0 0 18px rgba(255,48,72,.4)}}
@@ -216,7 +218,7 @@ body.night .nightf{opacity:.28}
     <div class="fstat"><b data-v="fmpg">8.0</b><span>mi/gal</span></div>
     <span class="fidle"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>Parado</span>
   </button>
-  <button class="btn fib" id="fidle" type="button" hidden aria-label="Motor prendido con el camión parado"><i><svg viewBox="0 0 24 24"><path d="M3 10h2V8h3V6h6v2h3l2 3h2v6h-2l-2 2H8l-2-2H5v-3H3z"/><path d="M11 10l-1.5 3h3L11 16"/></svg></i><span>¿Motor?</span></button>
+  <button class="feng" id="feng" type="button" aria-pressed="false" aria-label="Camión prendido o apagado"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg><span>Camión apagado</span></button>
   <div class="acts">
     <button class="btn" id="turno"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></i><span>Nuevo turno</span></button>
     <button class="btn" id="hud"><i><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg></i><span>Espejo</span></button>
@@ -237,9 +239,9 @@ body.night .nightf{opacity:.28}
         <div class="fneedle"><button type="button" data-f="0">E</button><button type="button" data-f=".25">¼</button><button type="button" data-f=".5">½</button><button type="button" data-f=".75">¾</button><button type="button" data-f="1">F</button></div>
       </div>
       <div class="fcol">
-        <h3>Motor prendido parado</h3>
-        <button class="fman" id="fd_man" type="button"><span></span></button>
-        <p class="fsm">Cuando pares, abajo aparece el botón <b>¿Motor?</b>. Tócalo si dejaste el motor prendido: cuenta ~0.6 gal por hora desde que paraste y se apaga solo al manejar.</p>
+        <h3>Camión prendido o apagado</h3>
+        <p class="fsm" data-v="fd_eng"></p>
+        <p class="fsm">Toca <b>Camión prendido</b> cuando lo prendas y <b>Camión apagado</b> cuando lo apagues (el botón verde de abajo). Si empiezas a manejar, se marca prendido solo.</p>
         <h3>Cómo va</h3>
         <p class="fsm" data-v="fd_mpg"></p><p class="fsm" data-v="fd_since"></p>
         <div class="fhist" id="fd_hist"></div>
@@ -719,34 +721,39 @@ setInterval(()=>{cellTick();speedTick();bridgeTick();poiTick();wxTick();placeTic
 $('#walert').addEventListener('click',()=>{alHide=alKey;$('#walert').hidden=true});
 
 /* ---------- diésel calculado (hasta que llegue el lector del motor) ---------- */
-// Gasto = millas del GPS ÷ millas por galón (ajustado por velocidad) + horas con motor prendido parado × galones por hora.
-// Aprende las millas por galón cada vez que llenas el tanque y, un poco, cuando lo corriges con la aguja del camión.
-const TANK=50,IDLE_GPH=0.6;
-const FK=['gal','mpg','mi','emi','idle','ag','aemi','aidle','fills','chg','w1','w2','hist','ft'];
-const F={gal:null,mpg:8,mi:0,emi:0,idle:0,ag:null,aemi:0,aidle:0,fills:0,chg:true,w1:false,w2:false,hist:[],ft:0,man:false};
+// Gasto = millas del GPS ÷ millas por galón (ajustado por velocidad) + horas con el camión prendido y parado × galones por hora.
+// El chofer marca "Camión prendido / apagado". Al llenar con galones aprende las millas por galón y,
+// con 3 llenadas o más, también cuánto gasta parado (cuenta las dos cosas juntas).
+const TANK=50;
+const FK=['gal','mpg','gph','mi','emi','idle','eh','ag','aemi','aidle','fills','w1','w2','hist','ft','eng','engT','tick'];
+const F={gal:null,mpg:8,gph:.6,mi:0,emi:0,idle:0,eh:0,ag:null,aemi:0,aidle:0,fills:0,w1:false,w2:false,hist:[],ft:0,eng:false,engT:0,tick:0};
 FK.forEach(k=>{const v=LS.get('f_'+k,undefined);if(v!==undefined)F[k]=v});
-let lastOdoF=null,stopT=0;
-const idling=()=>S.spd<2&&!S.demo&&F.man;
-// botón Motor: al tocarlo cuenta el gasto desde que paraste (máximo 3 horas para atrás)
-function idleToggle(){
-  if(F.man){F.man=false;fuelUI();toast('Ya no cuenta el motor prendido');return}
-  F.man=true;let msg='Contando el motor prendido. Se apaga solo cuando manejes';
-  if(stopT&&F.gal!=null){const h=Math.min((Date.now()-stopT)/36e5,3);if(h>.02){F.gal=Math.max(0,F.gal-IDLE_GPH*h);F.idle+=h;F.aidle+=h;fuelSave();
-    msg='Contando el motor prendido desde que paraste (hace '+Math.round(h*60)+' min). Se apaga solo cuando manejes'}}
-  fuelUI();toast(msg)}
+let lastOdoF=null,engRemind=0;
 const spdK=v=>v<5?1:Math.min(1.35,Math.max(.85,1+.015*(v-58)));   // a más velocidad, más gasto por milla
 function fuelSave(){FK.forEach(k=>LS.set('f_'+k,F[k]))}
+function engSet(on,why){
+  F.eng=on;F.engT=Date.now();engRemind=Date.now();fuelSave();fuelUI();
+  toast(why||(on?'Camión prendido: cuento el gasto cuando estés parado':'Camión apagado: ya no cuento gasto'))}
 function fuelTick(dt){
+  const now=Date.now();
+  // si la tablet estuvo apagada o cerrada con el camión prendido y parado, cuenta hasta 30 min de ese rato
+  if(!S.demo&&F.eng&&F.tick&&now-F.tick>15000){const gap=Math.min((now-F.tick)/36e5,.5);if(F.gal!=null){F.gal=Math.max(0,F.gal-F.gph*gap);F.idle+=gap;F.aidle+=gap}F.eh+=gap}
+  F.tick=now;
   if(S.demo){lastOdoF=null;return}
   if(lastOdoF==null)lastOdoF=S.odo;
   const dm=Math.max(0,S.odo-lastOdoF);lastOdoF=S.odo;
-  if(S.spd<2&&!S.demo){if(!stopT)stopT=Date.now()}else stopT=0;
-  if(S.spd>5&&F.man){F.man=false;toast('Ya vas manejando: dejé de contar el motor parado')}
-  if(F.gal==null)return;
+  if(S.spd>8&&!F.eng)engSet(true,'Vas manejando: marqué el camión como prendido');
+  const h=dt>0&&dt<15?dt/3600:0;
+  if(F.eng)F.eh+=h;
+  if(F.gal==null){if(now-(fuelTick.s||0)>5000){fuelSave();fuelTick.s=now}return}
   let used=0;
   if(dm>0&&dm<1){const k=spdK(S.spd);used+=dm*k/F.mpg;F.mi+=dm;F.emi+=dm*k;F.aemi+=dm*k}
-  if(idling()&&dt>0&&dt<15){const h=dt/3600;used+=IDLE_GPH*h;F.idle+=h;F.aidle+=h}
-  if(used>0){F.gal=Math.max(0,F.gal-used);fuelSave()}
+  if(F.eng&&S.spd<2&&h){used+=F.gph*h;F.idle+=h;F.aidle+=h}
+  if(used>0)F.gal=Math.max(0,F.gal-used);
+  if(used>0&&now-(fuelTick.s||0)>5000){fuelSave();fuelTick.s=now}
+  // recordatorio: prendido y parado mucho rato
+  if(F.eng&&S.spd<2&&now-Math.max(F.engT,engRemind)>3600000){engRemind=now;beep();
+    toast('El camión sigue marcado como prendido. Si lo apagaste, toca "Camión apagado"');speak('El camión sigue marcado como prendido. Si lo apagaste, toca camión apagado')}
   const p=F.gal/TANK;
   if(p>.3){F.w1=false;F.w2=false}
   if(p<=.25&&!F.w1){F.w1=true;fuelSave();fuelWarn('Diésel bajo')}
@@ -756,42 +763,50 @@ function fuelWarn(t){
   const c=$('#pois .pt b'),ts=c?c.textContent:'',g=Math.round(F.gal),r=Math.round(F.gal*F.mpg);
   toast(t+': ~'+g+' galones, alcanza ~'+r+' mi'+(ts?'. Truck stop adelante a '+ts:''));beep();
   speak(t+'. Te quedan como '+g+' galones, para unas '+r+' millas'+(ts?'. Hay un truck stop adelante a '+ts.replace(' mi',' millas'):''))}
-function learn(m,w){if(m>3&&m<16)F.mpg=+(F.mpg*(1-w)+m*w).toFixed(2)}
+function learnMpg(m,w){if(m>3&&m<16)F.mpg=+(F.mpg*(1-w)+m*w).toFixed(2)}
+// con 3 llenadas o más: calcula juntas las millas por galón y el gasto parado (mínimos cuadrados)
+function learnBoth(){
+  const L=F.hist.filter(h=>h.full&&h.g>0&&h.e>40&&h.h!=null).slice(0,6);if(L.length<3)return false;
+  let a=0,b=0,c=0,d=0,e=0;L.forEach(x=>{a+=x.e*x.e;b+=x.e*x.h;c+=x.h*x.h;d+=x.e*x.g;e+=x.h*x.g});
+  const det=a*c-b*b;if(Math.abs(det)<1e-6)return false;
+  const ipm=(d*c-b*e)/det,gph=(a*e-b*d)/det;
+  if(!(ipm>1/16&&ipm<1/3&&gph>.2&&gph<1.6))return false;
+  F.mpg=+(F.mpg*.5+(1/ipm)*.5).toFixed(2);F.gph=+(F.gph*.5+gph*.5).toFixed(2);return true}
 function anchor(g){F.ag=g;F.aemi=0;F.aidle=0}
 function fuelFill(gal){
-  if(gal>0&&F.emi>40){const drive=gal-F.idle*IDLE_GPH;if(drive>1){learn(F.emi/drive,F.fills?.4:1);F.fills++}}
-  if(gal>0||F.mi>0)F.hist=[{t:Date.now(),g:gal>0?+gal.toFixed(1):null,mi:Math.round(F.mi),h:+F.idle.toFixed(1),m:gal>0&&F.mi>40?+(F.mi/gal).toFixed(1):null,full:1},...F.hist].slice(0,6);
-  F.gal=TANK;F.mi=0;F.emi=0;F.idle=0;F.ft=Date.now();anchor(TANK);F.w1=F.w2=false;fuelSave();fuelUI();
-  toast('Tanque lleno: '+TANK+' galones · tu camión hace ~'+F.mpg.toFixed(1)+' millas por galón')}
+  if(gal>0||F.mi>0)F.hist=[{t:Date.now(),g:gal>0?+gal.toFixed(1):null,mi:Math.round(F.mi),e:Math.round(F.emi),h:+F.idle.toFixed(2),m:gal>0&&F.mi>40?+(F.mi/gal).toFixed(1):null,full:1},...F.hist].slice(0,8);
+  if(gal>0&&F.emi>40){if(!learnBoth()){const drive=gal-F.idle*F.gph;if(drive>1)learnMpg(F.emi/drive,F.fills?.4:1)}F.fills++}
+  F.gal=TANK;F.mi=0;F.emi=0;F.idle=0;F.eh=0;F.ft=Date.now();anchor(TANK);F.w1=F.w2=false;fuelSave();fuelUI();
+  toast('Tanque lleno: '+TANK+' galones · tu camión hace ~'+F.mpg.toFixed(1)+' mi/gal y gasta ~'+F.gph.toFixed(1)+' gal/h parado')}
 function fuelPart(gal){
   if(F.gal==null){F.gal=0;anchor(0)}
   F.gal=Math.min(TANK,F.gal+gal);F.ag=Math.min(TANK,(F.ag??F.gal)+gal);
-  F.hist=[{t:Date.now(),g:+gal.toFixed(1),mi:Math.round(F.mi),full:0},...F.hist].slice(0,6);
+  F.hist=[{t:Date.now(),g:+gal.toFixed(1),mi:Math.round(F.mi),full:0},...F.hist].slice(0,8);
   fuelSave();fuelUI();toast('Agregué '+gal+' galones: ahora ~'+Math.round(F.gal)+' galones')}
 function fuelSet(fr){
   const act=fr*TANK;
   // corrección con la aguja: aprende poquito porque la aguja no es exacta
-  if(F.ag!=null&&F.aemi>150){const drive=(F.ag-act)-F.aidle*IDLE_GPH;if(drive>3)learn(F.aemi/drive,.2)}
-  if(F.gal==null){F.mi=0;F.emi=0;F.idle=0;F.ft=Date.now()}
+  if(F.ag!=null&&F.aemi>150){const drive=(F.ag-act)-F.aidle*F.gph;if(drive>3)learnMpg(F.aemi/drive,.2)}
+  if(F.gal==null){F.mi=0;F.emi=0;F.idle=0;F.eh=0;F.ft=Date.now()}
   F.gal=act;anchor(act);if(fr>.3)F.w1=F.w2=false;fuelSave();fuelUI();
   toast('Corregido: '+['vacío','un cuarto','medio tanque','tres cuartos','lleno'][Math.round(fr*4)]+' (~'+Math.round(act)+' galones)')}
 const ago=t=>{const h=(Date.now()-t)/36e5;return h<1?'hace '+Math.max(1,Math.round(h*60))+' min':h<48?'hace '+Math.round(h)+' h':'hace '+Math.round(h/24)+' días'};
+const hrs=h=>h<1?Math.round(h*60)+' min':h.toFixed(1)+' h';
 function fuelUI(){
   const g=F.gal,p=g==null?0:g/TANK,rng=g==null?null:g*F.mpg,pan=$('#fpan');
   set('fuel',g==null?'--':String(Math.round(g)));
   set('frng',rng==null?'--':Math.round(rng)+' mi');set('fmpg',F.mpg.toFixed(1));
   pan.style.setProperty('--fp',(p*100).toFixed(1)+'%');
   pan.classList.toggle('new',g==null);pan.classList.toggle('low',g!=null&&p<=.25&&p>.12);pan.classList.toggle('vlow',g!=null&&p<=.12);
-  pan.classList.toggle('idle',idling());
-  const ib=$('#fidle'),stopped=S.spd<2&&!S.demo&&(S.gpsOk||F.man);
-  ib.hidden=!stopped&&!F.man;ib.classList.toggle('on',F.man);ib.classList.toggle('ask',!F.man&&stopT&&Date.now()-stopT>120000);
-  ib.querySelector('span').textContent=F.man?'Contando':'¿Motor?';
+  pan.classList.toggle('idle',F.eng&&S.spd<2&&!S.demo);
+  const eb=$('#feng');eb.classList.toggle('on',F.eng);eb.setAttribute('aria-pressed',F.eng);
+  eb.querySelector('span').textContent=F.eng?'Camión prendido':'Camión apagado';
   if($('#fdlg').hidden)return;
   set('fd_gal',g==null?'--':'~'+Math.round(g)+' gal');
   set('fd_rng',rng==null?'Toca "Llené el tanque" o marca la aguja para empezar':'Alcanza para ~'+Math.round(rng)+' millas');
-  set('fd_mpg','Tu camión: '+F.mpg.toFixed(1)+' mi/gal '+(F.fills?'(aprendido de '+F.fills+' llenada'+(F.fills>1?'s':'')+')':'(inicial: se ajusta cuando llenes y pongas los galones)'));
-  set('fd_since',F.ft?'Desde que llenaste ('+ago(F.ft)+'): '+Math.round(F.mi)+' mi manejando y '+F.idle.toFixed(1)+' h parado con el motor prendido':'Todavía no has marcado una llenada');
-  const m=$('#fd_man');m.classList.toggle('on',F.man);m.querySelector('span').textContent=F.man?'Contando motor prendido… (se apaga solo al manejar)':'Estoy parado con el motor prendido';
+  set('fd_mpg','Tu camión: '+F.mpg.toFixed(1)+' mi/gal manejando y ~'+F.gph.toFixed(1)+' gal por hora parado '+(F.fills?'(aprendido de '+F.fills+' llenada'+(F.fills>1?'s':'')+')':'(valores iniciales: se ajustan cuando llenes y pongas los galones)'));
+  set('fd_since',F.ft?'Desde que llenaste ('+ago(F.ft)+'): '+Math.round(F.mi)+' mi manejando, '+hrs(F.eh)+' con el camión prendido, de eso '+hrs(F.idle)+' parado':'Todavía no has marcado una llenada');
+  set('fd_eng',F.eng?'Ahora: camión PRENDIDO (desde '+new Date(F.engT).toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'})+')':'Ahora: camión APAGADO');
   $$('.fneedle button').forEach(b=>b.classList.toggle('on',g!=null&&Math.abs(+b.dataset.f*TANK-g)<TANK*.125));
   $('#fd_hist').innerHTML=F.hist.length?F.hist.map(h=>`<div><span>${new Date(h.t).toLocaleDateString('es-US',{month:'short',day:'numeric'})}</span><span>${h.full?'Lleno':'Parcial'}${h.g?' · '+h.g+' gal':''}</span><span>${h.mi} mi</span><b>${h.m?h.m+' mi/gal':''}</b></div>`).join(''):'<p class="fsm">Aquí salen tus llenadas.</p>';
 }
@@ -848,7 +863,7 @@ $('#fpan').addEventListener('click',fOpen);
 $('#fd_fill').addEventListener('click',()=>{fuelFill(fGal());$('#fdlg').hidden=true});
 $('#fd_part').addEventListener('click',()=>{const g=fGal();if(!g){toast('Escribe cuántos galones le echaste');$('#fd_in').focus();return}fuelPart(g);$('#fdlg').hidden=true});
 $$('.fneedle button').forEach(b=>b.addEventListener('click',()=>{fuelSet(+b.dataset.f);fuelUI()}));
-$('#fd_man').addEventListener('click',idleToggle);$('#fidle').addEventListener('click',idleToggle);
+$('#feng').addEventListener('click',()=>engSet(!F.eng));
 $('#fd_x').addEventListener('click',()=>{$('#fdlg').hidden=true});
 $('#fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')$('#fdlg').hidden=true});
 $('#turno').addEventListener('click',()=>{
